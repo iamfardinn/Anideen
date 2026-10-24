@@ -171,36 +171,42 @@ export function ParallaxComponent() {
           </div>
 
           {/* ── Text layers (stacked, opacity-driven) ── */}
-          <div className="absolute inset-0 z-20 flex items-center pointer-events-none">
+          <div className="absolute inset-0 z-20 pointer-events-none">
             {SLIDES.map((slide, i) => (
               <div
                 key={slide.id}
                 ref={(el) => { if (el) textsRef.current[i] = el; }}
-                className="absolute inset-0 flex items-end pb-[12vh] px-10 sm:px-16 md:px-24 will-change-[opacity,transform]"
+                className="absolute inset-0 flex items-center px-10 sm:px-16 md:px-24 will-change-[opacity,transform]"
                 style={{ opacity: 0 }}
               >
-                <div className="flex flex-col gap-3 max-w-xl">
+                <div className="flex flex-col items-start gap-4 max-w-lg text-left">
 
-                  {/* Eyebrow — Japanese brand mark + descriptor */}
+                  {/* Eyebrow — brand mark, tight mono */}
                   <p
-                    className="text-[10px] font-mono tracking-[0.28em] uppercase"
-                    style={{ color: `${slide.accentColor}BB` }}
+                    className="text-[9px] font-mono tracking-[0.35em] uppercase leading-none"
+                    style={{ color: `${slide.accentColor}99` }}
                   >
                     {slide.eyebrow}
                   </p>
 
-                  {/* Headline — the punchy platform line */}
+                  {/* Thin accent rule */}
+                  <span
+                    className="block w-8 h-px"
+                    style={{ backgroundColor: slide.accentColor }}
+                  />
+
+                  {/* Headline — impactful, left-aligned */}
                   <h2
-                    className="text-2xl sm:text-3xl md:text-4xl font-bold leading-[1.15] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]"
+                    className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-[0_2px_20px_rgba(0,0,0,0.9)]"
                     style={{ fontFamily: 'var(--font-syne, sans-serif)' }}
                   >
                     {slide.headline}
                   </h2>
 
-                  {/* Descriptor — one line, small and clean */}
+                  {/* Descriptor — whisper-level, mono, spaced */}
                   <p
-                    className="text-[11px] sm:text-xs font-mono tracking-[0.22em] uppercase"
-                    style={{ color: 'rgba(255,255,255,0.38)' }}
+                    className="text-[10px] font-mono tracking-[0.25em] uppercase"
+                    style={{ color: 'rgba(255,255,255,0.32)' }}
                   >
                     {slide.descriptor}
                   </p>
