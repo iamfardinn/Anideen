@@ -1,26 +1,311 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────
+   AniDeen Design Tokens
+───────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Backgrounds */
+  --background:        #07080B;
+  --surface:           #0D0F15;
+  --surface-card:      #131620;
+  --surface-elevated:  #1A1D2E;
+
+  /* Foregrounds */
+  --foreground:        #F0F0F8;
+  --foreground-muted:  #8A8DA8;
+  --foreground-subtle: #4A4D68;
+
+  /* Accent palette */
+  --accent-crimson:    #E63946;  /* Action / Shonen */
+  --accent-violet:     #7B2FBE;  /* Fantasy / Supernatural */
+  --accent-cyan:       #00D4FF;  /* Sci-Fi / Mecha */
+  --accent-sakura:     #FF6B9D;  /* Romance / Drama */
+  --accent-gold:       #F4A942;  /* Premium / Spotlight */
+
+  /* Primary brand */
+  --primary:           #E63946;
+  --primary-glow:      rgba(230, 57, 70, 0.35);
+
+  /* Glassmorphism */
+  --glass-bg:          rgba(13, 15, 21, 0.72);
+  --glass-border:      rgba(255, 255, 255, 0.07);
+  --glass-highlight:   rgba(255, 255, 255, 0.04);
+
+  /* Typography */
+  --font-display:      var(--font-syne);
+  --font-body:         var(--font-jakarta);
+  --font-jp:           var(--font-noto-jp);
+
+  /* Spacing scale */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
+  /* Radii */
+  --radius-sm:   6px;
+  --radius-md:   12px;
+  --radius-lg:   20px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-glow:   0 0 40px rgba(230, 57, 70, 0.15);
+  --shadow-card:   0 4px 32px rgba(0, 0, 0, 0.5);
+  --shadow-deep:   0 8px 64px rgba(0, 0, 0, 0.7);
+
+  /* Easing */
+  --ease-out-expo:  cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-circ:  cubic-bezier(0, 0.55, 0.45, 1);
+  --ease-in-out:    cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Durations */
+  --duration-fast:   150ms;
+  --duration-base:   300ms;
+  --duration-slow:   600ms;
+  --duration-cinematic: 1200ms;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background:  var(--background);
+  --color-foreground:  var(--foreground);
+  --font-sans:         var(--font-body);
+  --font-mono:         var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─────────────────────────────────────────────
+   Reset & Base
+───────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis handles smooth scroll */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* ─────────────────────────────────────────────
+   Parallax Component Styles
+   Structure mirrored from Osmo reference
+───────────────────────────────────────────── */
+
+/* Wrapper */
+.parallax {
+  position: relative;
+  width: 100%;
+  background: var(--background);
+}
+
+/* ── Header ─────────────────── */
+.parallax__header {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.parallax__visuals {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Black bars top overflow – cinematic letterbox feel */
+.parallax__black-line-overflow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  /* Top + bottom letterbox bars */
+  background:
+    linear-gradient(to bottom, #000 0%, transparent 12%),
+    linear-gradient(to top,    #000 0%, transparent 18%);
+}
+
+/* ── Layers container ────────── */
+.parallax__layers {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Layer images ─────────────── */
+.parallax__layer-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 120%;       /* overflow so parallax shift stays in frame */
+  object-fit: cover;
+  object-position: center top;
+  will-change: transform;
+}
+
+/* Foreground image — slightly desaturated to make title pop */
+.parallax__layer-img--foreground {
+  object-position: center center;
+  mix-blend-mode: luminosity;
+  opacity: 0.6;
+}
+
+/* ── Title layer ─────────────── */
+.parallax__layer-title {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  will-change: transform;
+  gap: 12px;
+  pointer-events: none;
+
+  /* Soft ambient glow behind text */
+  filter: drop-shadow(0 0 60px rgba(230, 57, 70, 0.3));
+}
+
+.parallax__eyebrow {
+  font-family: var(--font-jp, 'Noto Sans JP', sans-serif);
+  font-size: clamp(0.75rem, 1.5vw, 1rem);
+  letter-spacing: 0.35em;
+  color: var(--accent-crimson);
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+.parallax__title {
+  font-family: var(--font-display, 'Syne', sans-serif);
+  font-size: clamp(5rem, 16vw, 14rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: transparent;
+
+  /* Cinematic gradient lettering */
+  background: linear-gradient(
+    160deg,
+    #fff 0%,
+    rgba(255,255,255,0.75) 40%,
+    var(--accent-crimson) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  /* Depth text-shadow stack */
+  text-shadow: none; /* shadow won't work on transparent text, use filter instead */
+}
+
+.parallax__subtitle {
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.55);
+  text-transform: uppercase;
+}
+
+/* ── Fade vignette at bottom ──── */
+.parallax__fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--background) 100%
+  );
+}
+
+/* ── Scroll spacer (creates scroll distance for parallax to play over) ── */
+.parallax__header::after {
+  content: '';
+  display: block;
+  height: 200vh;
+}
+
+/* ── Content section ──────────── */
+.parallax__content {
+  position: relative;
+  z-index: 10;
+  background: var(--background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--space-3xl) var(--space-xl);
+}
+
+.parallax__content-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  max-width: 640px;
+  text-align: center;
+}
+
+.osmo-icon-svg {
+  color: var(--accent-crimson);
+  opacity: 0.9;
+  margin-bottom: var(--space-sm);
+}
+
+.parallax__content-heading {
+  font-family: var(--font-display, 'Syne', sans-serif);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--foreground);
+}
+
+.parallax__content-body {
+  font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+  line-height: 1.75;
+  color: var(--foreground-muted);
+  max-width: 480px;
+}
+
+/* ── Credits ──────────────────── */
+.osmo-credits {
+  position: fixed;
+  bottom: var(--space-md);
+  right: var(--space-md);
+  z-index: 100;
+}
+
+.osmo-credits__p {
+  font-size: 0.7rem;
+  color: var(--foreground-subtle);
+  letter-spacing: 0.05em;
+}
+
+.osmo-credits__p-a {
+  color: var(--foreground-muted);
+  text-decoration: none;
+  transition: color var(--duration-fast) ease;
+}
+
+.osmo-credits__p-a:hover {
+  color: var(--accent-crimson);
 }
