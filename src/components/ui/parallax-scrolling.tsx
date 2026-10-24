@@ -8,48 +8,36 @@ import Lenis from '@studio-freight/lenis';
 interface Slide {
   id: string;
   image: string;
-  number: string;
-  japaneseTitle: string;
-  series: string;
-  quote: string;
-  tagline: string;
   accentColor: string;
-  badge: string;
+  eyebrow: string;
+  headline: string;
+  descriptor: string;
 }
 
 const SLIDES: Slide[] = [
   {
-    id: 'vagabond',
-    number: '01',
+    id: 'slide-1',
     image: '/vagabond.png',
-    japaneseTitle: 'バガボンド',
-    series: 'VAGABOND',
-    quote: 'Preoccupied with a single leaf, you won\'t see the tree.',
-    tagline: 'Miyamoto Musashi  •  Way of the Sword',
     accentColor: '#E63946',
-    badge: 'SEINEN',
+    eyebrow: 'アニディン  •  Stream Anything',
+    headline: 'Every legend has a first frame.',
+    descriptor: 'Thousands of titles. Zero compromises.',
   },
   {
-    id: 'one-piece',
-    number: '02',
+    id: 'slide-2',
     image: '/one-piece.png',
-    japaneseTitle: 'ワンピース',
-    series: 'ONE PIECE',
-    quote: 'I have no pity for villains, but family is a different story.',
-    tagline: 'Marineford  •  Portgas D. Ace',
     accentColor: '#00D4FF',
-    badge: 'SHONEN',
+    eyebrow: 'アニディン  •  New Every Week',
+    headline: 'Stories that stay with you forever.',
+    descriptor: 'New episodes. Every season. All in one place.',
   },
   {
-    id: 'aot',
-    number: '03',
+    id: 'slide-3',
     image: '/aot.png',
-    japaneseTitle: '進撃の巨人',
-    series: 'SHINGEKI NO KYOJIN',
-    quote: 'If you win, you live. If you lose, you die. If you don\'t fight, you can\'t win.',
-    tagline: 'Eren Yeager  •  The Burden of Freedom',
     accentColor: '#FF6B9D',
-    badge: 'DARK FANTASY',
+    eyebrow: 'アニディン  •  Your World',
+    headline: 'Feel every moment like it\'s the last.',
+    descriptor: 'Built for fans who refuse to miss a thing.',
   },
 ];
 
@@ -191,49 +179,32 @@ export function ParallaxComponent() {
                 className="absolute inset-0 flex items-end pb-[12vh] px-10 sm:px-16 md:px-24 will-change-[opacity,transform]"
                 style={{ opacity: 0 }}
               >
-                <div className="flex flex-col gap-4 max-w-2xl">
-                  {/* Badge + number */}
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="text-[10px] font-mono tracking-[0.25em] px-2.5 py-1 rounded-full uppercase border"
-                      style={{
-                        color: slide.accentColor,
-                        borderColor: `${slide.accentColor}55`,
-                        backgroundColor: `${slide.accentColor}15`,
-                      }}
-                    >
-                      {slide.badge}
-                    </span>
-                    <span className="text-white/30 font-mono text-xs tracking-widest">
-                      {slide.number} / 0{SLIDES.length}
-                    </span>
-                  </div>
+                <div className="flex flex-col gap-3 max-w-xl">
 
-                  {/* Japanese title */}
+                  {/* Eyebrow — Japanese brand mark + descriptor */}
                   <p
-                    className="font-mono text-sm sm:text-base tracking-[0.3em] uppercase"
-                    style={{ color: `${slide.accentColor}CC` }}
+                    className="text-[10px] font-mono tracking-[0.28em] uppercase"
+                    style={{ color: `${slide.accentColor}BB` }}
                   >
-                    {slide.japaneseTitle}
+                    {slide.eyebrow}
                   </p>
 
-                  {/* Giant series name */}
-                  <h1
-                    className="text-5xl sm:text-7xl md:text-8xl font-black leading-[0.9] tracking-tight text-white drop-shadow-[0_4px_30px_rgba(0,0,0,0.9)]"
+                  {/* Headline — the punchy platform line */}
+                  <h2
+                    className="text-2xl sm:text-3xl md:text-4xl font-bold leading-[1.15] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]"
                     style={{ fontFamily: 'var(--font-syne, sans-serif)' }}
                   >
-                    {slide.series}
-                  </h1>
+                    {slide.headline}
+                  </h2>
 
-                  {/* Quote */}
-                  <blockquote className="text-white/75 text-base sm:text-lg md:text-xl font-light italic leading-relaxed max-w-xl border-l-2 pl-4" style={{ borderColor: slide.accentColor }}>
-                    &ldquo;{slide.quote}&rdquo;
-                  </blockquote>
-
-                  {/* Tagline */}
-                  <p className="text-white/40 text-xs font-mono tracking-[0.2em] uppercase">
-                    {slide.tagline}
+                  {/* Descriptor — one line, small and clean */}
+                  <p
+                    className="text-[11px] sm:text-xs font-mono tracking-[0.22em] uppercase"
+                    style={{ color: 'rgba(255,255,255,0.38)' }}
+                  >
+                    {slide.descriptor}
                   </p>
+
                 </div>
               </div>
             ))}
