@@ -229,7 +229,7 @@ export function CoverflowCarousel({
         >
           <div
             className="relative select-none"
-            style={{ height: 'var(--cf-card)', transformStyle: 'preserve-3d' }}
+            style={{ height: 'calc(var(--cf-card) * 1.5)', transformStyle: 'preserve-3d' }}
           >
             {slides.map((slide, index) => (
               <div
