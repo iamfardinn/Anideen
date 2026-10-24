@@ -1,149 +1,336 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from '@studio-freight/lenis';
 
+interface AnimePage {
+  id: string;
+  number: string;
+  series: string;
+  japaneseTitle: string;
+  quote: string;
+  tagline: string;
+  image: string;
+  accentColor: string;
+  badge: string;
+}
+
+const PAGES: AnimePage[] = [
+  {
+    id: 'vagabond',
+    number: '01',
+    series: 'VAGABOND',
+    japaneseTitle: 'バガボンド',
+    quote: 'Preoccupied with a single leaf, you won\'t see the tree. Preoccupied with a single tree, you\'ll miss the entire forest.',
+    tagline: 'Miyamoto Musashi • The Way of the Sword',
+    image: '/vagabond.png',
+    accentColor: '#E63946',
+    badge: 'SEINEN MASTERPIECE',
+  },
+  {
+    id: 'one-piece',
+    number: '02',
+    series: 'ONE PIECE',
+    japaneseTitle: 'ワンピース • 家族',
+    quote: 'I have no pity for villains, but family is a different story.',
+    tagline: 'Marineford War • Monkey D. Garp & Portgas D. Ace',
+    image: '/one-piece.png',
+    accentColor: '#00D4FF',
+    badge: 'MARINEFORD SAGA',
+  },
+  {
+    id: 'aot',
+    number: '03',
+    series: 'SHINGEKI NO KYOJIN',
+    japaneseTitle: '進撃の巨人 • 自由',
+    quote: 'If you win, you live. If you lose, you die. If you don\'t fight, you can\'t win.',
+    tagline: 'Eren Yeager • The Burden of Freedom',
+    image: '/aot.png',
+    accentColor: '#FF6B9D',
+    badge: 'FINAL SEASON',
+  },
+];
+
 export function ParallaxComponent() {
-  const parallaxRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [activePageIndex, setActivePageIndex] = useState(0);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    const triggerElement = parallaxRef.current?.querySelector('[data-parallax-layers]');
+    const container = containerRef.current;
+    if (!container) return;
 
-    let lenisInstance: InstanceType<typeof Lenis> | null = null;
-
-    if (triggerElement) {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: triggerElement,
-          start: '0% 0%',
-          end: '100% 0%',
-          scrub: 0,
-        },
-      });
-
-      const layers = [
-        { layer: '1', yPercent: 70 },
-        { layer: '2', yPercent: 55 },
-        { layer: '3', yPercent: 40 },
-        { layer: '4', yPercent: 10 },
-      ];
-
-      layers.forEach((layerObj, idx) => {
-        tl.to(
-          triggerElement.querySelectorAll(`[data-parallax-layer="${layerObj.layer}"]`),
-          { yPercent: layerObj.yPercent, ease: 'none' },
-          idx === 0 ? undefined : '<'
-        );
-      });
-    }
-
-    lenisInstance = new Lenis();
-    lenisInstance.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => {
-      lenisInstance?.raf(time * 1000);
+    // Initialize smooth scrolling with Lenis
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      smoothWheel: true,
     });
+
+    lenis.on('scroll', ScrollTrigger.update);
+    const tickerCallback = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tickerCallback);
     gsap.ticker.lagSmoothing(0);
+
+    const sections = container.querySelectorAll<HTMLElement>('.parallax-page');
+
+    sections.forEach((section, index) => {
+      const bgImage = section.querySelector<HTMLElement>('.parallax-bg-img');
+      const textContent = section.querySelector<HTMLElement>('.parallax-text-content');
+      const kanjiWatermark = section.querySelector<HTMLElement>('.parallax-kanji');
+
+      // Parallax effect on the background image for this specific page
+      if (bgImage) {
+        gsap.fromTo(
+          bgImage,
+          { yPercent: -12, scale: 1.15 },
+          {
+            yPercent: 12,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          }
+        );
+      }
+
+      // Parallax text drift
+      if (textContent) {
+        gsap.fromTo(
+          textContent,
+          { y: 50, opacity: 0.85 },
+          {
+            y: -50,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top center',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+
+      // Kanji ambient movement
+      if (kanjiWatermark) {
+        gsap.fromTo(
+          kanjiWatermark,
+          { yPercent: 20, opacity: 0.15 },
+          {
+            yPercent: -20,
+            opacity: 0.05,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1.5,
+            },
+          }
+        );
+      }
+
+      // Track active page index for navigation dots
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top center',
+        end: 'bottom center',
+        onEnter: () => setActivePageIndex(index),
+        onEnterBack: () => setActivePageIndex(index),
+      });
+    });
 
     return () => {
       ScrollTrigger.getAll().forEach((st) => st.kill());
-      if (triggerElement) gsap.killTweensOf(triggerElement);
-      lenisInstance?.destroy();
+      gsap.ticker.remove(tickerCallback);
+      lenis.destroy();
     };
   }, []);
 
+  const scrollToPage = (index: number) => {
+    const sections = containerRef.current?.querySelectorAll<HTMLElement>('.parallax-page');
+    if (sections && sections[index]) {
+      sections[index].scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <div className="parallax" ref={parallaxRef}>
-      {/* ── Header / Parallax Scene ── */}
-      <section className="parallax__header">
-        <div className="parallax__visuals">
-          <div className="parallax__black-line-overflow" />
+    <div className="relative bg-[#07080B] text-white overflow-hidden" ref={containerRef}>
+      {/* ── Fixed Floating Navigation Dots ── */}
+      <nav
+        aria-label="Anime Page Navigation"
+        className="fixed right-6 sm:right-10 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-5 items-end pointer-events-auto"
+      >
+        {PAGES.map((page, idx) => {
+          const isActive = activePageIndex === idx;
+          return (
+            <button
+              key={page.id}
+              onClick={() => scrollToPage(idx)}
+              className="group flex items-center gap-3 cursor-pointer transition-all duration-300 focus:outline-none"
+              aria-label={`Jump to ${page.series}`}
+            >
+              <span
+                className={`text-xs font-mono tracking-widest uppercase transition-all duration-300 ${
+                  isActive
+                    ? 'opacity-100 translate-x-0 text-white font-bold'
+                    : 'opacity-0 translate-x-3 group-hover:opacity-75 group-hover:translate-x-0 text-gray-400'
+                }`}
+              >
+                {page.series}
+              </span>
+              <span
+                className={`relative rounded-full transition-all duration-500 flex items-center justify-center ${
+                  isActive
+                    ? 'w-8 h-8 border border-white/60 bg-white/10 shadow-[0_0_20px_rgba(255,255,255,0.4)]'
+                    : 'w-2.5 h-2.5 bg-white/30 group-hover:bg-white/70 group-hover:scale-125'
+                }`}
+              >
+                {isActive && (
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: page.accentColor }}
+                  />
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
 
-          <div data-parallax-layers className="parallax__layers">
-            {/* Layer 1 – deep background: One Piece atmospheric sky */}
+      {/* ── Fixed Top Minimal Brand Bar ── */}
+      <header className="fixed top-0 left-0 right-0 z-40 px-6 sm:px-12 py-6 flex items-center justify-between pointer-events-none">
+        <div className="flex items-center gap-3 pointer-events-auto">
+          <span className="text-xl sm:text-2xl font-black tracking-tighter text-white font-[var(--font-syne)]">
+            ANIDEEN
+          </span>
+          <span className="text-[10px] tracking-widest text-[#E63946] font-mono border border-[#E63946]/40 px-2 py-0.5 rounded-full uppercase bg-[#E63946]/10">
+            Cinematic
+          </span>
+        </div>
+        <div className="hidden sm:flex items-center gap-6 text-xs tracking-widest uppercase text-white/50 font-mono pointer-events-auto">
+          <span>0{activePageIndex + 1} / 0{PAGES.length}</span>
+          <span className="text-white/20">•</span>
+          <span className="text-white/80">{PAGES[activePageIndex].series}</span>
+        </div>
+      </header>
+
+      {/* ── 3 SEPARATE FULL-PAGE SECTIONS WITH BACKGROUND IMAGES ── */}
+      {PAGES.map((page, index) => (
+        <section
+          key={page.id}
+          className="parallax-page relative w-full h-screen min-h-[700px] flex items-center justify-center overflow-hidden"
+          style={{ zIndex: index + 1 }}
+        >
+          {/* Background image container with parallax travel */}
+          <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
             <img
-              src="/one-piece.png"
-              loading="eager"
-              width={1600}
-              data-parallax-layer="1"
-              alt="One Piece – background atmosphere"
-              className="parallax__layer-img"
+              src={page.image}
+              alt={page.series}
+              className="parallax-bg-img absolute inset-0 w-full h-[125%] -top-[12%] object-cover object-center will-change-transform brightness-[0.78] contrast-[1.08]"
+              loading={index === 0 ? 'eager' : 'lazy'}
             />
-
-            {/* Layer 2 – mid background: AOT moody landscape */}
-            <img
-              src="/aot.png"
-              loading="eager"
-              width={1600}
-              data-parallax-layer="2"
-              alt="Attack on Titan – mid layer"
-              className="parallax__layer-img"
-            />
-
-            {/* Layer 3 – cinematic title overlay */}
-            <div data-parallax-layer="3" className="parallax__layer-title">
-              <span className="parallax__eyebrow">アニディン</span>
-              <h2 className="parallax__title">AniDeen</h2>
-              <p className="parallax__subtitle">Your Universe. Every Story.</p>
-            </div>
-
-            {/* Layer 4 – foreground: Vagabond character art */}
-            <img
-              src="/vagabond.png"
-              loading="eager"
-              width={1600}
-              data-parallax-layer="4"
-              alt="Vagabond – foreground character"
-              className="parallax__layer-img parallax__layer-img--foreground"
-            />
+            {/* Cinematic multi-gradient overlays for deep atmosphere and legibility */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07080B] via-transparent to-[#07080B]/80" />
+            <div className="absolute inset-0 bg-radial-at-c from-transparent via-[#07080B]/30 to-[#07080B]/90" />
           </div>
 
-          <div className="parallax__fade" />
-        </div>
-      </section>
-
-      {/* ── Content Section below ── */}
-      <section className="parallax__content">
-        <div className="parallax__content-inner">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="48"
-            viewBox="0 0 160 160"
-            fill="none"
-            className="osmo-icon-svg"
+          {/* Large Atmospheric Japanese Kanji Watermark in Background */}
+          <div
             aria-hidden="true"
+            className="parallax-kanji absolute select-none pointer-events-none font-bold text-white/[0.04] text-[16vw] sm:text-[22vw] leading-none tracking-widest font-[var(--font-noto-jp)] uppercase whitespace-nowrap will-change-transform z-1"
           >
-            <path
-              d="M94.8284 53.8578C92.3086 56.3776 88 54.593 88 51.0294V0H72V59.9999C72 66.6273 66.6274 71.9999 60 71.9999H0V87.9999H51.0294C54.5931 87.9999 56.3777 92.3085 53.8579 94.8283L18.3431 130.343L29.6569 141.657L65.1717 106.142C67.684 103.63 71.9745 105.396 72 108.939V160L88.0001 160L88 99.9999C88 93.3725 93.3726 87.9999 100 87.9999H160V71.9999H108.939C105.407 71.9745 103.64 67.7091 106.12 65.1938L106.142 65.1716L141.657 29.6568L130.343 18.3432L94.8284 53.8578Z"
-              fill="currentColor"
-            />
-          </svg>
+            {page.japaneseTitle.split('•')[0].trim()}
+          </div>
 
-          <h3 className="parallax__content-heading">The Journey Begins</h3>
-          <p className="parallax__content-body">
-            Thousands of titles. One seamless experience. Discover anime the way it was
-            meant to be felt — cinematic, immersive, alive.
-          </p>
-        </div>
-      </section>
+          {/* Foreground Story & Typography Layer */}
+          <div className="parallax-text-content relative z-10 max-w-5xl mx-auto px-6 sm:px-12 text-center flex flex-col items-center">
+            {/* Tag / Badge */}
+            <div className="mb-4 inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full border border-white/15 bg-black/40 backdrop-blur-md">
+              <span
+                className="w-1.5 h-1.5 rounded-full animate-pulse"
+                style={{ backgroundColor: page.accentColor }}
+              />
+              <span className="text-[11px] font-mono tracking-widest uppercase text-white/80">
+                {page.badge}
+              </span>
+              <span className="text-white/20">|</span>
+              <span className="text-[11px] font-mono text-white/50">{page.number}</span>
+            </div>
 
-      {/* Credits */}
-      <div className="osmo-credits">
-        <p className="osmo-credits__p">
-          Parallax by{' '}
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="https://www.osmo.supply/"
-            className="osmo-credits__p-a"
-          >
-            Osmo
-          </a>
+            {/* Japanese Subheading */}
+            <p className="font-[var(--font-noto-jp)] text-sm sm:text-base tracking-[0.3em] text-white/60 mb-2 uppercase">
+              {page.japaneseTitle}
+            </p>
+
+            {/* Giant Cinematic Series Title */}
+            <h1 className="font-[var(--font-syne)] font-black text-5xl sm:text-7xl md:text-9xl tracking-tight leading-[0.95] mb-6 text-transparent bg-clip-text bg-gradient-to-b from-white via-white/90 to-white/40 drop-shadow-[0_10px_30px_rgba(0,0,0,0.8)]">
+              {page.series}
+            </h1>
+
+            {/* Iconic Quote */}
+            <blockquote className="max-w-2xl text-base sm:text-xl md:text-2xl text-white/90 font-light italic leading-relaxed mb-4 px-4 drop-shadow-md">
+              &ldquo;{page.quote}&rdquo;
+            </blockquote>
+
+            {/* Tagline */}
+            <p className="text-xs sm:text-sm font-mono tracking-widest uppercase text-white/45">
+              {page.tagline}
+            </p>
+
+            {/* Scroll Indicator (first page only) */}
+            {index === 0 && (
+              <div className="absolute -bottom-24 sm:-bottom-28 flex flex-col items-center gap-2 pointer-events-none opacity-70 animate-bounce">
+                <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-white/60">
+                  Scroll Down
+                </span>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="text-white/60"
+                >
+                  <path d="M7 13l5 5 5-5M7 6l5 5 5-5" />
+                </svg>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom subtle edge divider */}
+          <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-b from-transparent to-[#07080B] pointer-events-none z-20" />
+        </section>
+      ))}
+
+      {/* ── Footer / Final Section ── */}
+      <footer className="relative z-30 py-20 px-6 sm:px-12 bg-[#07080B] border-t border-white/10 flex flex-col items-center justify-center text-center gap-4">
+        <span className="text-2xl font-black tracking-tighter text-white font-[var(--font-syne)]">
+          ANIDEEN
+        </span>
+        <p className="text-xs font-mono tracking-widest text-white/40 uppercase max-w-md">
+          Crafted for the ultimate anime streaming & discovery experience.
         </p>
-      </div>
+        <button
+          onClick={() => scrollToPage(0)}
+          className="mt-4 px-6 py-2.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/15 text-xs font-mono tracking-widest uppercase transition-all duration-300 cursor-pointer"
+        >
+          Back To Top ↑
+        </button>
+      </footer>
     </div>
   );
 }
