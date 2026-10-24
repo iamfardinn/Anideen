@@ -1,6 +1,8 @@
+import React from 'react';
 import type { Metadata } from 'next';
 import { Syne, Plus_Jakarta_Sans, Noto_Sans_JP, Geist_Mono } from 'next/font/google';
 import './globals.css';
+import { Navbar } from '@/components/ui/navbar';
 
 const syne = Syne({
   variable: '--font-syne',
@@ -41,13 +43,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
       className={`${syne.variable} ${jakarta.variable} ${notoJP.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+          <Navbar />
+          {children}
+        </body>
     </html>
   );
 }

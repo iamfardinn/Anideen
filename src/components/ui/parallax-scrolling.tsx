@@ -158,7 +158,7 @@ export function ParallaxComponent() {
                 key={slide.id}
                 ref={(el) => { if (el) imagesRef.current[i] = el; }}
                 src={slide.image}
-                alt={slide.series}
+                alt={slide.headline}
                 loading={i === 0 ? 'eager' : 'lazy'}
                 className="absolute inset-0 w-full h-full object-cover object-center will-change-[opacity,transform]"
                 style={{ opacity: 0, scale: '1.08' }}
@@ -254,7 +254,7 @@ export function ParallaxComponent() {
                   width: i === 0 ? '2rem' : '0.5rem',
                   backgroundColor: i === 0 ? slide.accentColor : 'rgba(255,255,255,0.3)',
                 }}
-                aria-label={`Go to ${slide.series}`}
+                aria-label={`Go to slide ${i + 1}`}
               />
             ))}
           </nav>
