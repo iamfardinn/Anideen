@@ -47,9 +47,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${jakarta.variable} ${notoJP.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${syne.variable} ${jakarta.variable} ${notoJP.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-dvh flex flex-col">
           <Navbar />
           {children}
         </body>

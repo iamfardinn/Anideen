@@ -61,7 +61,7 @@ const GENRES = [
     count: '524',
     color: '#F4A942',
     glow:  'rgba(244,169,66,0.35)',
-    image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=600&auto=format&fit=crop&q=80',
+    image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600&auto=format&fit=crop&q=80',
     desc:  'The thrill of competition & spirit',
   },
   {
@@ -86,7 +86,7 @@ const GENRES = [
   },
 ];
 
-function GenreCard({ genre, index }: { genre: typeof GENRES[0]; index: number }) {
+function GenreCard({ genre, wide = false }: { genre: typeof GENRES[0]; wide?: boolean }) {
   const cardRef = useRef<HTMLAnchorElement>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -108,12 +108,15 @@ function GenreCard({ genre, index }: { genre: typeof GENRES[0]; index: number })
     <a
       ref={cardRef}
       href={`#genre-${genre.id}`}
-      className="group relative overflow-hidden rounded-2xl cursor-pointer block"
+      // Square cards set the row height; wide cards stretch to match it,
+      // so every card in a row lines up top and bottom.
+      className={`group relative overflow-hidden rounded-2xl cursor-pointer block h-full ${
+        wide ? 'aspect-[2/1] lg:aspect-auto' : 'aspect-square'
+      }`}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{
         transition: 'transform 0.1s ease-out, box-shadow 0.3s ease',
-        aspectRatio: index === 0 || index === 3 ? '3/2' : '1/1',
         transformStyle: 'preserve-3d',
       }}
     >
@@ -141,10 +144,10 @@ function GenreCard({ genre, index }: { genre: typeof GENRES[0]; index: number })
       </div>
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col justify-between h-full p-5">
+      <div className="relative z-10 flex flex-col justify-between h-full p-4 sm:p-5">
         {/* Top: badge */}
         <span
-          className="text-[9px] font-mono tracking-[0.3em] uppercase px-2.5 py-1 rounded-full self-start"
+          className="text-[10px] font-mono tracking-[0.25em] uppercase px-2.5 py-1 rounded-full self-start backdrop-blur-sm"
           style={{
             backgroundColor: `${genre.color}22`,
             border: `1px solid ${genre.color}44`,
@@ -157,23 +160,23 @@ function GenreCard({ genre, index }: { genre: typeof GENRES[0]; index: number })
         {/* Bottom: label block */}
         <div className="flex flex-col gap-1">
           <p
-            className="text-[10px] font-mono text-white/30 tracking-widest"
+            className="text-[11px] text-white/50 tracking-widest"
             style={{ fontFamily: 'var(--font-noto-jp, sans-serif)' }}
           >
             {genre.jp}
           </p>
           <div className="flex items-end justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <h3
-                className="text-2xl font-extrabold text-white tracking-tight leading-none"
+                className="text-base min-[400px]:text-lg sm:text-2xl font-extrabold text-white tracking-tight leading-none truncate"
                 style={{ fontFamily: 'var(--font-syne, sans-serif)' }}
               >
                 {genre.label}
               </h3>
-              <p className="text-[11px] text-white/40 mt-1 font-mono">{genre.desc}</p>
+              <p className="text-[11px] text-white/60 mt-1.5 line-clamp-2">{genre.desc}</p>
             </div>
             <div
-              className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0"
+              className="hidden sm:flex shrink-0 w-8 h-8 rounded-full items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0"
               style={{ backgroundColor: genre.color }}
             >
               <ArrowRight className="w-3.5 h-3.5 text-white" />
@@ -206,7 +209,7 @@ export function GenresSection() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
           <div className="flex flex-col gap-3">
-            <p className="text-[9px] font-mono tracking-[0.4em] uppercase text-[#7B2FBE]">
+            <p className="text-[10px] font-mono tracking-[0.4em] uppercase text-[#A66BFF]">
               アニディン • Every Mood
             </p>
             <h2
@@ -215,44 +218,34 @@ export function GenresSection() {
             >
               Browse by Genre
             </h2>
-            <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-white/35">
+            <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-white/55">
               8 genres  •  12,840 titles
             </p>
           </div>
           <a
             href="#"
-            className="group flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/50 hover:text-white transition-colors duration-300 shrink-0"
+            className="group flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/65 hover:text-white transition-colors duration-300 shrink-0"
           >
             All Genres
             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
           </a>
         </div>
 
-        {/* Bento grid */}
-        <div
-          className="grid gap-3"
-          style={{
-            gridTemplateColumns: 'repeat(4, 1fr)',
-            gridTemplateRows: 'auto',
-          }}
-        >
+        {/* Bento grid — 2 cols up to tablet, 4 on desktop (square cards stay readable) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Row 1: wide card + 2 square cards */}
-          <div className="col-span-4 sm:col-span-2" style={{ aspectRatio: '3/2' }}>
-            <div className="h-full"><GenreCard genre={GENRES[0]} index={0} /></div>
-          </div>
-          <div className="col-span-2 sm:col-span-1"><GenreCard genre={GENRES[1]} index={1} /></div>
-          <div className="col-span-2 sm:col-span-1"><GenreCard genre={GENRES[2]} index={2} /></div>
+          <div className="col-span-2"><GenreCard genre={GENRES[0]} wide /></div>
+          <div><GenreCard genre={GENRES[1]} /></div>
+          <div><GenreCard genre={GENRES[2]} /></div>
 
           {/* Row 2: 2 square + wide card */}
-          <div className="col-span-2 sm:col-span-1"><GenreCard genre={GENRES[4]} index={4} /></div>
-          <div className="col-span-2 sm:col-span-1"><GenreCard genre={GENRES[5]} index={5} /></div>
-          <div className="col-span-4 sm:col-span-2" style={{ aspectRatio: '3/2' }}>
-            <div className="h-full"><GenreCard genre={GENRES[3]} index={3} /></div>
-          </div>
+          <div><GenreCard genre={GENRES[4]} /></div>
+          <div><GenreCard genre={GENRES[5]} /></div>
+          <div className="col-span-2"><GenreCard genre={GENRES[3]} wide /></div>
         </div>
 
         {/* Row 3: remaining genres as horizontal strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
+        <div className="grid grid-cols-2 gap-3 mt-3">
           {GENRES.slice(6).map((genre, i) => (
             <a
               key={genre.id}
@@ -265,14 +258,14 @@ export function GenresSection() {
               />
               <div className="min-w-0">
                 <p
-                  className="text-sm font-bold text-white truncate"
+                  className="text-sm font-bold text-white leading-tight"
                   style={{ fontFamily: 'var(--font-syne, sans-serif)' }}
                 >
                   {genre.label}
                 </p>
-                <p className="text-[10px] font-mono text-white/35">{genre.count} titles</p>
+                <p className="text-[10px] font-mono text-white/55">{genre.count} titles</p>
               </div>
-              <ArrowRight className="w-3 h-3 text-white/20 group-hover:text-white/60 ml-auto transition-all duration-300 group-hover:translate-x-0.5 shrink-0" />
+              <ArrowRight className="w-3 h-3 text-white/40 group-hover:text-white/80 ml-auto transition-all duration-300 group-hover:translate-x-0.5 shrink-0" />
             </a>
           ))}
         </div>

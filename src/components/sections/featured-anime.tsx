@@ -113,7 +113,7 @@ const FALLBACK_ANIME: AnimeItem[] = [
     id: 7,
     title: 'Blue Lock: U-20 World Cup',
     titleJapanese: 'ブルーロック',
-    image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=800&auto=format&fit=crop&q=80',
+    image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&auto=format&fit=crop&q=80',
     score: 8.4,
     rank: 7,
     episodes: 14,
@@ -130,7 +130,7 @@ const GENRE_TABS = ['All', 'Action', 'Fantasy', 'Sci-Fi', 'Horror', 'Sports', 'D
 function StatChip({ icon: Icon, value }: { icon: React.ElementType; value: string }) {
   return (
     <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.08]">
-      <Icon className="w-3 h-3 text-white/40" />
+      <Icon className="w-3 h-3 text-white/50" />
       <span className="text-[11px] font-mono text-white/70 tracking-wider">{value}</span>
     </div>
   );
@@ -255,6 +255,7 @@ export function FeaturedAnimeSection() {
 
   return (
     <section
+      id="trending"
       className="relative w-full bg-[#07080B] overflow-hidden"
       aria-labelledby="featured-section-title"
     >
@@ -274,7 +275,7 @@ export function FeaturedAnimeSection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <p className="text-[9px] font-mono tracking-[0.4em] uppercase text-[#E63946]">
+              <p className="text-[10px] font-mono tracking-[0.4em] uppercase text-[#E63946]">
                 アニディン • Trending Now
               </p>
               {apiSource === 'live' && (
@@ -291,7 +292,7 @@ export function FeaturedAnimeSection() {
             >
               This Season&apos;s Best
             </h2>
-            <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-white/40">
+            <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-white/55">
               Live Anime Index • Real-Time Rankings
             </p>
           </div>
@@ -299,7 +300,7 @@ export function FeaturedAnimeSection() {
           {/* View all link */}
           <a
             href="#"
-            className="group flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/50 hover:text-white transition-colors duration-300 shrink-0"
+            className="group flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/65 hover:text-white transition-colors duration-300 shrink-0"
           >
             Explore Catalog
             <ChevronRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
@@ -307,7 +308,7 @@ export function FeaturedAnimeSection() {
         </div>
 
         {/* ── Genre Filter Pills ── */}
-        <div className="flex items-center gap-2 flex-wrap mb-10" role="tablist" aria-label="Filter by genre">
+        <div className="flex items-center gap-2 flex-wrap mb-6" role="tablist" aria-label="Filter by genre">
           {GENRE_TABS.map((genre) => {
             const isActive = activeGenre === genre;
             return (
@@ -321,7 +322,7 @@ export function FeaturedAnimeSection() {
                 }}
                 className="relative px-4 py-1.5 rounded-full text-[10px] font-mono tracking-[0.2em] uppercase transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                 style={{
-                  color: isActive ? '#fff' : 'rgba(255,255,255,0.4)',
+                  color: isActive ? '#fff' : 'rgba(255,255,255,0.6)',
                   backgroundColor: isActive ? 'rgba(230,57,70,0.18)' : 'rgba(255,255,255,0.04)',
                   borderWidth: '1px',
                   borderStyle: 'solid',
@@ -345,6 +346,9 @@ export function FeaturedAnimeSection() {
           <>
             <div className="relative">
               <CoverflowCarousel
+                // Remount when the list changes so the centred card and the
+                // info panel below always point at the same title
+                key={`${apiSource}-${activeGenre}`}
                 slides={slides}
                 cardWidth="clamp(160px, 18vw, 240px)"
                 rotate={40}
@@ -357,7 +361,7 @@ export function FeaturedAnimeSection() {
                 showNavigation
                 label="Featured anime carousel"
                 onSlideChange={handleSlideChange}
-                cardClassName="ring-0 hover:ring-1 hover:ring-white/30 transition-all duration-300 shadow-2xl"
+                cardClassName="ring-0 hover:ring-1 hover:ring-white/30 transition-shadow duration-300 shadow-2xl"
               />
             </div>
 
@@ -365,13 +369,13 @@ export function FeaturedAnimeSection() {
             {activeAnime && (
               <div
                 key={activeAnime.id}
-                className="mt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 px-2 py-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-sm transition-all duration-500"
+                className="mt-6 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6 px-5 sm:px-8 py-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-sm transition-all duration-500"
               >
                 {/* Left: title block */}
-                <div className="flex flex-col gap-2 flex-1 min-w-0">
+                <div className="flex flex-col gap-2 flex-1 min-w-0 w-full">
                   {/* Rank badge */}
                   {activeAnime.rank && (
-                    <span className="flex items-center gap-1.5 text-[9px] font-mono tracking-[0.3em] uppercase text-[#E63946]">
+                    <span className="flex items-center gap-1.5 text-[10px] font-mono tracking-[0.3em] uppercase text-[#E63946]">
                       <Sparkles className="w-2.5 h-2.5" />
                       #{activeAnime.rank} Trending Globally
                     </span>
@@ -388,7 +392,7 @@ export function FeaturedAnimeSection() {
                   {/* Japanese title */}
                   {activeAnime.titleJapanese && (
                     <p
-                      className="text-[11px] text-white/40 tracking-widest font-mono truncate"
+                      className="text-xs text-white/50 tracking-wide truncate"
                       style={{ fontFamily: 'var(--font-noto-jp, sans-serif)' }}
                     >
                       {activeAnime.titleJapanese}
@@ -400,7 +404,7 @@ export function FeaturedAnimeSection() {
                     {activeAnime.genres.slice(0, 4).map((g) => (
                       <span
                         key={g}
-                        className="text-[9px] font-mono tracking-[0.15em] uppercase px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-white/60"
+                        className="text-[10px] font-mono tracking-[0.15em] uppercase px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-white/70"
                       >
                         {g}
                       </span>
@@ -409,7 +413,7 @@ export function FeaturedAnimeSection() {
                 </div>
 
                 {/* Right: stat chips + CTA */}
-                <div className="flex items-center gap-4 flex-wrap shrink-0">
+                <div className="flex items-center gap-4 flex-wrap lg:shrink-0">
                   <div className="flex flex-wrap gap-2">
                     {activeAnime.score > 0 && (
                       <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E63946]/10 border border-[#E63946]/30">

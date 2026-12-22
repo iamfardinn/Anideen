@@ -34,7 +34,7 @@ export function StatsBar() {
               >
                 {stat.value}
               </span>
-              <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-white/35">
+              <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-white/55">
                 {stat.label}
               </span>
             </div>

@@ -84,8 +84,8 @@ function AnimeCard({ anime, featured = false }: { anime: AniMedia; featured?: bo
   if (featured) {
     return (
       <div
-        className="group relative rounded-3xl overflow-hidden cursor-pointer"
-        style={{ aspectRatio: '16/9' }}
+        // Fixed min-height on phones so the title + buttons never overflow the card
+        className="group relative rounded-3xl overflow-hidden cursor-pointer min-h-[420px] sm:min-h-0 sm:aspect-video lg:aspect-auto lg:h-full lg:min-h-[480px]"
       >
         {/* Banner / cover */}
         <img
@@ -99,20 +99,20 @@ function AnimeCard({ anime, featured = false }: { anime: AniMedia; featured?: bo
 
         {/* Live badge */}
         {anime.nextAiringEpisode && (
-          <div className="absolute top-4 left-4 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E63946]/90 text-white text-[9px] font-mono tracking-[0.2em] uppercase">
+          <div className="absolute top-4 left-4 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E63946]/90 text-white text-[10px] font-mono tracking-[0.2em] uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
             EP {anime.nextAiringEpisode.episode} • IN {timeUntilString(anime.nextAiringEpisode.timeUntilAiring)}
           </div>
         )}
 
         {/* Content */}
-        <div className="absolute bottom-0 left-0 right-0 p-6">
+        <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
           <div className="flex flex-col gap-2">
-            <span className="text-[9px] font-mono tracking-[0.3em] uppercase text-[#E63946]">
-              {anime.season} {anime.seasonYear} • {anime.format}
+            <span className="text-[10px] font-mono tracking-[0.3em] uppercase text-[#E63946]">
+              {[anime.season && `${anime.season} ${anime.seasonYear ?? ''}`, anime.format].filter(Boolean).join(' • ')}
             </span>
             <h3
-              className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight"
+              className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight line-clamp-2 max-w-2xl"
               style={{ fontFamily: 'var(--font-syne, sans-serif)' }}
             >
               {title}
@@ -124,16 +124,16 @@ function AnimeCard({ anime, featured = false }: { anime: AniMedia; featured?: bo
                   {score}
                 </span>
               )}
-              <span className="text-[11px] font-mono text-white/40">{topGenre}</span>
-              {anime.episodes && (
-                <span className="flex items-center gap-1 text-[11px] font-mono text-white/40">
+              <span className="text-[11px] font-mono text-white/60">{topGenre}</span>
+              {anime.episodes ? (
+                <span className="flex items-center gap-1 text-[11px] font-mono text-white/60">
                   <Clock className="w-3 h-3" />
                   {anime.episodes} eps
                 </span>
-              )}
+              ) : null}
             </div>
           </div>
-          <div className="flex items-center gap-3 mt-4">
+          <div className="flex flex-wrap items-center gap-3 mt-4">
             <button className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#E63946] hover:bg-[#c8303c] text-white text-[11px] font-mono tracking-[0.2em] uppercase transition-all duration-200 shadow-lg shadow-[#E63946]/25 cursor-pointer">
               <Play className="w-3 h-3 fill-white" />
               Watch Now
@@ -159,14 +159,14 @@ function AnimeCard({ anime, featured = false }: { anime: AniMedia; featured?: bo
         />
       </div>
       {/* Info */}
-      <div className="flex flex-col gap-1.5 min-w-0 py-0.5">
+      <div className="flex flex-col gap-1.5 min-w-0 flex-1 py-0.5 pr-10">
         <h4
           className="text-sm font-bold text-white truncate leading-snug"
           style={{ fontFamily: 'var(--font-syne, sans-serif)' }}
         >
           {title}
         </h4>
-        <p className="text-[10px] font-mono text-white/40 truncate">{anime.genres.slice(0, 2).join(' • ')}</p>
+        <p className="text-[10px] font-mono text-white/55 truncate">{anime.genres.slice(0, 2).join(' • ')}</p>
         <div className="flex items-center gap-2 mt-auto">
           {score && (
             <span className="flex items-center gap-1 text-[10px] font-mono text-[#F4A942]">
@@ -174,11 +174,14 @@ function AnimeCard({ anime, featured = false }: { anime: AniMedia; featured?: bo
               {score}
             </span>
           )}
-          <span className="text-[10px] font-mono text-white/25">{anime.format}</span>
+          <span className="text-[10px] font-mono text-white/45">{anime.format}</span>
         </div>
       </div>
       {/* Play button (on hover) */}
-      <button className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#E63946] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer">
+      <button
+        aria-label={`Play ${title}`}
+        className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#E63946] flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 cursor-pointer"
+      >
         <Play className="w-3 h-3 fill-white" />
       </button>
     </div>
@@ -190,7 +193,7 @@ const FALLBACK_SEASONAL: AniMedia[] = [
   { id: 101, title: { english: 'Solo Leveling S2', romaji: 'Solo Leveling S2' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800&auto=format&fit=crop&q=80' }, bannerImage: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1200&auto=format&fit=crop&q=80', averageScore: 87, episodes: 13, status: 'RELEASING', genres: ['Action', 'Fantasy'], format: 'TV', season: 'FALL', seasonYear: 2026, nextAiringEpisode: { episode: 8, timeUntilAiring: 172800 } },
   { id: 102, title: { english: 'Cyberpunk: Edgerunners 2', romaji: 'Cyberpunk: Edgerunners 2' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80' }, averageScore: 86, episodes: 10, status: 'FINISHED', genres: ['Sci-Fi', 'Action', 'Drama'], format: 'ONA', season: 'FALL', seasonYear: 2026 },
   { id: 103, title: { english: 'Frieren Season 2', romaji: 'Frieren S2' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80' }, averageScore: 93, episodes: 28, status: 'RELEASING', genres: ['Fantasy', 'Adventure', 'Drama'], format: 'TV', season: 'WINTER', seasonYear: 2027 },
-  { id: 104, title: { english: 'Blue Lock Part 3', romaji: 'Blue Lock Part 3' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=800&auto=format&fit=crop&q=80' }, averageScore: 84, episodes: 14, status: 'RELEASING', genres: ['Sports', 'Action'], format: 'TV', season: 'FALL', seasonYear: 2026 },
+  { id: 104, title: { english: 'Blue Lock Part 3', romaji: 'Blue Lock Part 3' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&auto=format&fit=crop&q=80' }, averageScore: 84, episodes: 14, status: 'RELEASING', genres: ['Sports', 'Action'], format: 'TV', season: 'FALL', seasonYear: 2026 },
   { id: 105, title: { english: 'Chainsaw Man Movie', romaji: 'Chainsaw Man Movie' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=800&auto=format&fit=crop&q=80' }, averageScore: 89, episodes: 1, status: 'RELEASING', genres: ['Action', 'Horror'], format: 'Movie', season: 'FALL', seasonYear: 2026 },
   { id: 106, title: { english: 'Demon Slayer: Infinity Castle', romaji: 'Kimetsu no Yaiba' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&auto=format&fit=crop&q=80' }, averageScore: 90, episodes: 1, status: 'RELEASING', genres: ['Action', 'Fantasy'], format: 'Movie', season: 'SUMMER', seasonYear: 2026 },
 ];
@@ -254,7 +257,7 @@ export function NewReleasesSection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <p className="text-[9px] font-mono tracking-[0.4em] uppercase text-[#00D4FF]">
+              <p className="text-[10px] font-mono tracking-[0.4em] uppercase text-[#00D4FF]">
                 アニディン • This Season
               </p>
               {apiLive && (
@@ -270,11 +273,11 @@ export function NewReleasesSection() {
             >
               New Releases
             </h2>
-            <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-white/35">
+            <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-white/55">
               Currently airing  •  Seasonal picks
             </p>
           </div>
-          <a href="#" className="group flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/50 hover:text-white transition-colors duration-300 shrink-0">
+          <a href="#" className="group flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/65 hover:text-white transition-colors duration-300 shrink-0">
             Full Schedule
             <ChevronRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
           </a>
@@ -289,10 +292,10 @@ export function NewReleasesSection() {
           </div>
 
           {/* Sidebar list */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 mb-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 content-start gap-3">
+            <div className="col-span-full flex items-center gap-2 mt-2 lg:mt-0 mb-1">
               <Flame className="w-3.5 h-3.5 text-[#E63946]" />
-              <span className="text-[9px] font-mono tracking-[0.3em] uppercase text-white/40">Also Airing</span>
+              <span className="text-[10px] font-mono tracking-[0.3em] uppercase text-white/55">Also Airing</span>
             </div>
             {rest.slice(0, 5).map((anime) => (
               <AnimeCard key={anime.id} anime={anime} />
@@ -302,11 +305,11 @@ export function NewReleasesSection() {
 
         {/* ── All-time top section ── */}
         <div className="mt-20">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-3.5 h-3.5 text-[#F4A942]" />
-                <p className="text-[9px] font-mono tracking-[0.4em] uppercase text-[#F4A942]">Hall of Fame</p>
+                <p className="text-[10px] font-mono tracking-[0.4em] uppercase text-[#F4A942]">Hall of Fame</p>
               </div>
               <h3
                 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"
@@ -315,7 +318,7 @@ export function NewReleasesSection() {
                 All-Time Greatest
               </h3>
             </div>
-            <a href="#" className="text-[11px] font-mono tracking-widest uppercase text-white/40 hover:text-white transition-colors">
+            <a href="#" className="text-[11px] font-mono tracking-widest uppercase text-white/65 hover:text-white transition-colors">
               Full Rankings →
             </a>
           </div>
@@ -327,11 +330,11 @@ export function NewReleasesSection() {
               return (
                 <div
                   key={anime.id}
-                  className="group flex items-center gap-5 px-5 py-4 rounded-2xl border border-white/[0.04] bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/[0.09] transition-all duration-300 cursor-pointer"
+                  className="group flex items-center gap-3 sm:gap-5 px-4 sm:px-5 py-4 rounded-2xl border border-white/[0.04] bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/[0.09] transition-all duration-300 cursor-pointer"
                 >
                   {/* Rank */}
                   <span
-                    className="text-2xl font-black text-white/10 shrink-0 w-8 text-right"
+                    className="text-xl sm:text-2xl font-black text-white/25 group-hover:text-[#F4A942] transition-colors shrink-0 w-7 sm:w-8 text-right tabular-nums"
                     style={{ fontFamily: 'var(--font-syne, sans-serif)' }}
                   >
                     {String(i + 1).padStart(2, '0')}
@@ -347,8 +350,10 @@ export function NewReleasesSection() {
                     <h4 className="text-sm font-bold text-white truncate" style={{ fontFamily: 'var(--font-syne, sans-serif)' }}>
                       {title}
                     </h4>
-                    <p className="text-[10px] font-mono text-white/35 truncate">
-                      {anime.genres.slice(0, 2).join(' • ')}  •  {anime.episodes} eps
+                    <p className="text-[10px] font-mono text-white/55 truncate">
+                      {[anime.genres.slice(0, 2).join(' • '), anime.episodes ? `${anime.episodes} eps` : null]
+                        .filter(Boolean)
+                        .join('  •  ')}
                     </p>
                   </div>
 

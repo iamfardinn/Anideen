@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Search, Bell, Menu, X, Play, BookmarkPlus } from 'lucide-react';
+import Link from 'next/link';
+import { Search, Bell, Menu, X, Play } from 'lucide-react';
 
+// Only link to sections that exist on the page — no dead anchors.
 const NAV_LINKS = [
-  { label: 'Browse',    href: '#browse'    },
-  { label: 'Trending',  href: '#trending'  },
-  { label: 'Genres',    href: '#genres'    },
-  { label: 'New',       href: '#new'       },
-  { label: 'My List',   href: '#mylist'    },
+  { label: 'Trending',     href: '#trending' },
+  { label: 'New Releases', href: '#new'      },
+  { label: 'Genres',       href: '#genres'   },
 ];
 
 export function Navbar() {
@@ -27,29 +27,43 @@ export function Navbar() {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
 
+  // Escape closes the mobile menu / search
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      setSearchOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Lock the header to solid while the mobile menu is open
+  const solid = scrolled || menuOpen;
+
   return (
     <>
       <header
         className="fixed top-0 left-0 right-0 z-[100] transition-all duration-500"
         style={{
-          background: scrolled
+          background: solid
             ? 'rgba(7,8,11,0.92)'
             : 'linear-gradient(to bottom, rgba(7,8,11,0.75) 0%, transparent 100%)',
-          backdropFilter: scrolled ? 'blur(20px) saturate(180%)' : 'none',
-          borderBottom: scrolled ? '1px solid rgba(255,255,255,0.05)' : '1px solid transparent',
+          backdropFilter: solid ? 'blur(20px) saturate(180%)' : 'none',
+          borderBottom: solid ? '1px solid rgba(255,255,255,0.05)' : '1px solid transparent',
         }}
       >
         <div className="max-w-[1400px] mx-auto px-5 sm:px-10 h-16 flex items-center gap-6">
 
           {/* Logo */}
-          <a href="/" className="flex items-center gap-2.5 shrink-0 group" aria-label="AniDeen Home">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 group" aria-label="AniDeen Home">
             <span
               className="text-xl sm:text-2xl font-black tracking-tighter text-white transition-all duration-300 group-hover:text-[#E63946]"
               style={{ fontFamily: 'var(--font-syne, sans-serif)' }}
             >
               ANI<span className="text-[#E63946]">DEEN</span>
             </span>
-          </a>
+          </Link>
 
           {/* Desktop nav links */}
           <nav className="hidden md:flex items-center gap-1 ml-4" aria-label="Main navigation">
@@ -57,7 +71,7 @@ export function Navbar() {
               <a
                 key={link.label}
                 href={link.href}
-                className="px-3 py-1.5 text-[11px] font-mono tracking-[0.15em] uppercase text-white/50 hover:text-white rounded-md hover:bg-white/[0.05] transition-all duration-200"
+                className="px-3 py-1.5 whitespace-nowrap text-[11px] font-mono tracking-[0.15em] uppercase text-white/65 hover:text-white rounded-md hover:bg-white/[0.05] transition-all duration-200"
               >
                 {link.label}
               </a>
@@ -70,11 +84,14 @@ export function Navbar() {
           {/* Search bar (expandable) */}
           <div className="flex items-center">
             <div
-              className="flex items-center overflow-hidden rounded-full border border-white/[0.08] bg-white/[0.04] transition-all duration-400"
-              style={{ width: searchOpen ? '220px' : '36px' }}
+              className="flex items-center overflow-hidden rounded-full border border-white/[0.08] bg-white/[0.04] transition-[width] duration-300"
+              style={{ width: searchOpen ? 'min(220px, 48vw)' : '36px' }}
             >
               <button
+                // preventDefault keeps the input's blur from firing first and re-opening it
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setSearchOpen((v) => !v)}
+                aria-expanded={searchOpen}
                 className="shrink-0 w-9 h-9 flex items-center justify-center text-white/50 hover:text-white transition-colors"
                 aria-label="Toggle search"
               >
@@ -82,7 +99,8 @@ export function Navbar() {
               </button>
               <input
                 ref={searchRef}
-                type="text"
+                type="search"
+                aria-label="Search anime"
                 placeholder="Search anime..."
                 className="bg-transparent text-[12px] font-mono text-white/80 placeholder-white/25 outline-none pr-3 w-full"
                 style={{ display: searchOpen ? 'block' : 'none' }}
@@ -111,9 +129,11 @@ export function Navbar() {
 
           {/* Mobile hamburger */}
           <button
-            className="md:hidden w-9 h-9 flex items-center justify-center text-white/60 hover:text-white transition-colors"
+            className="md:hidden w-9 h-9 flex items-center justify-center text-white/70 hover:text-white transition-colors"
             onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Toggle menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
           >
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -122,6 +142,8 @@ export function Navbar() {
 
       {/* Mobile slide-down menu */}
       <div
+        id="mobile-menu"
+        inert={!menuOpen}
         className="fixed top-16 left-0 right-0 z-[99] md:hidden transition-all duration-300 overflow-hidden"
         style={{
           maxHeight: menuOpen ? '320px' : '0',
@@ -136,13 +158,14 @@ export function Navbar() {
               key={link.label}
               href={link.href}
               onClick={() => setMenuOpen(false)}
-              className="py-3 text-[12px] font-mono tracking-[0.2em] uppercase text-white/60 hover:text-white border-b border-white/[0.05] transition-colors duration-200"
+              className="py-3 text-[12px] font-mono tracking-[0.2em] uppercase text-white/70 hover:text-white border-b border-white/[0.05] transition-colors duration-200"
             >
               {link.label}
             </a>
           ))}
           <a
             href="#"
+            onClick={() => setMenuOpen(false)}
             className="mt-4 flex items-center justify-center gap-2 py-3 rounded-full bg-[#E63946] text-white text-[11px] font-mono tracking-[0.2em] uppercase"
           >
             <Play className="w-3 h-3 fill-white" />

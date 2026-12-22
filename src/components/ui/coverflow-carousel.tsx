@@ -70,8 +70,9 @@ export function CoverflowCarousel({
   const widthRef  = React.useRef(0);
   const rafRef    = React.useRef<number | null>(null);
   const dragRef   = React.useRef<{
-    id: number; x: number; pos: number; v: number; t: number;
+    id: number; x: number; pos: number; v: number; t: number; moved: boolean;
   } | null>(null);
+  const draggedRef = React.useRef(false);
 
   const [selected, setSelected] = React.useState(0);
 
@@ -154,9 +155,10 @@ export function CoverflowCarousel({
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (rafRef.current !== null) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
-    event.currentTarget.setPointerCapture(event.pointerId);
+    if (event.button !== 0) return;
+    draggedRef.current = false;
     targetRef.current = posRef.current;
-    dragRef.current = { id: event.pointerId, x: event.clientX, pos: posRef.current, v: 0, t: performance.now() };
+    dragRef.current = { id: event.pointerId, x: event.clientX, pos: posRef.current, v: 0, t: performance.now(), moved: false };
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -164,6 +166,13 @@ export function CoverflowCarousel({
     if (!drag || drag.id !== event.pointerId) return;
     const pitch = widthRef.current * (1 + gap);
     if (!pitch) return;
+    // Only treat it as a drag after real movement, so plain clicks still reach the cards
+    if (!drag.moved) {
+      if (Math.abs(event.clientX - drag.x) < 5) return;
+      drag.moved = true;
+      draggedRef.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     const now = performance.now();
     const previous = posRef.current;
     posRef.current = clamp(drag.pos - (event.clientX - drag.x) / pitch);
@@ -178,6 +187,7 @@ export function CoverflowCarousel({
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
     dragRef.current = null;
+    if (!drag.moved) { settle(Math.round(posRef.current)); return; }
     const carried = Math.max(-2, Math.min(2, drag.v * 0.18));
     settle(clamp(Math.round(posRef.current + carried)));
   };
@@ -238,7 +248,7 @@ export function CoverflowCarousel({
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${index + 1} of ${count}`}
-                onClick={() => goTo(index)}
+                onClick={() => { if (!draggedRef.current) goTo(index); }}
                 className={cn(
                   'absolute left-1/2 top-0 aspect-[2/3] overflow-hidden rounded-xl shadow-2xl will-change-transform cursor-pointer',
                   cardClassName,
@@ -262,7 +272,7 @@ export function CoverflowCarousel({
               type="button"
               aria-label="Previous slide"
               onClick={() => nudge(-1)}
-              className="absolute left-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-black/60 p-2 text-white backdrop-blur transition hover:bg-black/80"
+              className="absolute left-1 sm:left-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-black/60 p-2.5 text-white backdrop-blur border border-white/10 transition hover:bg-black/80 cursor-pointer"
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -270,7 +280,7 @@ export function CoverflowCarousel({
               type="button"
               aria-label="Next slide"
               onClick={() => nudge(1)}
-              className="absolute right-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-black/60 p-2 text-white backdrop-blur transition hover:bg-black/80"
+              className="absolute right-1 sm:right-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-black/60 p-2.5 text-white backdrop-blur border border-white/10 transition hover:bg-black/80 cursor-pointer"
             >
               <ChevronRight className="size-5" />
             </button>
