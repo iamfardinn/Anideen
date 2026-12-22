@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Play, Star, Clock, ChevronRight, Flame, Sparkles } from 'lucide-react';
 
 // AniList query for new / seasonal releases
@@ -115,7 +116,12 @@ function AnimeCard({ anime, featured = false }: { anime: AniMedia; featured?: bo
               className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight line-clamp-2 max-w-2xl"
               style={{ fontFamily: 'var(--font-syne, sans-serif)' }}
             >
-              {title}
+              <Link
+                href={`/anime/${anime.id}`}
+                className="after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:underline"
+              >
+                {title}
+              </Link>
             </h3>
             <div className="flex items-center gap-3 mt-1">
               {score && (
@@ -133,7 +139,7 @@ function AnimeCard({ anime, featured = false }: { anime: AniMedia; featured?: bo
               ) : null}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3 mt-4">
+          <div className="relative z-10 flex flex-wrap items-center gap-3 mt-4">
             <button className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#E63946] hover:bg-[#c8303c] text-white text-[11px] font-mono tracking-[0.2em] uppercase transition-all duration-200 shadow-lg shadow-[#E63946]/25 cursor-pointer">
               <Play className="w-3 h-3 fill-white" />
               Watch Now
@@ -149,7 +155,10 @@ function AnimeCard({ anime, featured = false }: { anime: AniMedia; featured?: bo
 
   // Small card
   return (
-    <div className="group relative flex gap-4 items-start p-4 rounded-2xl border border-white/[0.05] bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/[0.10] transition-all duration-300 cursor-pointer">
+    <Link
+      href={`/anime/${anime.id}`}
+      className="group relative flex gap-4 items-start p-4 rounded-2xl border border-white/[0.05] bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/[0.10] transition-all duration-300"
+    >
       {/* Poster */}
       <div className="relative shrink-0 w-16 aspect-[2/3] rounded-xl overflow-hidden">
         <img
@@ -178,32 +187,32 @@ function AnimeCard({ anime, featured = false }: { anime: AniMedia; featured?: bo
         </div>
       </div>
       {/* Play button (on hover) */}
-      <button
-        aria-label={`Play ${title}`}
-        className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#E63946] flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 cursor-pointer"
+      <span
+        aria-hidden="true"
+        className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#E63946] flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300"
       >
         <Play className="w-3 h-3 fill-white" />
-      </button>
-    </div>
+      </span>
+    </Link>
   );
 }
 
 // Fallback seasonal anime
 const FALLBACK_SEASONAL: AniMedia[] = [
-  { id: 101, title: { english: 'Solo Leveling S2', romaji: 'Solo Leveling S2' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800&auto=format&fit=crop&q=80' }, bannerImage: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1200&auto=format&fit=crop&q=80', averageScore: 87, episodes: 13, status: 'RELEASING', genres: ['Action', 'Fantasy'], format: 'TV', season: 'FALL', seasonYear: 2026, nextAiringEpisode: { episode: 8, timeUntilAiring: 172800 } },
-  { id: 102, title: { english: 'Cyberpunk: Edgerunners 2', romaji: 'Cyberpunk: Edgerunners 2' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80' }, averageScore: 86, episodes: 10, status: 'FINISHED', genres: ['Sci-Fi', 'Action', 'Drama'], format: 'ONA', season: 'FALL', seasonYear: 2026 },
-  { id: 103, title: { english: 'Frieren Season 2', romaji: 'Frieren S2' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80' }, averageScore: 93, episodes: 28, status: 'RELEASING', genres: ['Fantasy', 'Adventure', 'Drama'], format: 'TV', season: 'WINTER', seasonYear: 2027 },
-  { id: 104, title: { english: 'Blue Lock Part 3', romaji: 'Blue Lock Part 3' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&auto=format&fit=crop&q=80' }, averageScore: 84, episodes: 14, status: 'RELEASING', genres: ['Sports', 'Action'], format: 'TV', season: 'FALL', seasonYear: 2026 },
-  { id: 105, title: { english: 'Chainsaw Man Movie', romaji: 'Chainsaw Man Movie' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=800&auto=format&fit=crop&q=80' }, averageScore: 89, episodes: 1, status: 'RELEASING', genres: ['Action', 'Horror'], format: 'Movie', season: 'FALL', seasonYear: 2026 },
-  { id: 106, title: { english: 'Demon Slayer: Infinity Castle', romaji: 'Kimetsu no Yaiba' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&auto=format&fit=crop&q=80' }, averageScore: 90, episodes: 1, status: 'RELEASING', genres: ['Action', 'Fantasy'], format: 'Movie', season: 'SUMMER', seasonYear: 2026 },
+  { id: 176496, title: { english: 'Solo Leveling S2', romaji: 'Solo Leveling S2' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800&auto=format&fit=crop&q=80' }, bannerImage: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1200&auto=format&fit=crop&q=80', averageScore: 87, episodes: 13, status: 'RELEASING', genres: ['Action', 'Fantasy'], format: 'TV', season: 'FALL', seasonYear: 2026, nextAiringEpisode: { episode: 8, timeUntilAiring: 172800 } },
+  { id: 120377, title: { english: 'Cyberpunk: Edgerunners 2', romaji: 'Cyberpunk: Edgerunners 2' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80' }, averageScore: 86, episodes: 10, status: 'FINISHED', genres: ['Sci-Fi', 'Action', 'Drama'], format: 'ONA', season: 'FALL', seasonYear: 2026 },
+  { id: 154587, title: { english: 'Frieren Season 2', romaji: 'Frieren S2' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80' }, averageScore: 93, episodes: 28, status: 'RELEASING', genres: ['Fantasy', 'Adventure', 'Drama'], format: 'TV', season: 'WINTER', seasonYear: 2027 },
+  { id: 137822, title: { english: 'Blue Lock Part 3', romaji: 'Blue Lock Part 3' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&auto=format&fit=crop&q=80' }, averageScore: 84, episodes: 14, status: 'RELEASING', genres: ['Sports', 'Action'], format: 'TV', season: 'FALL', seasonYear: 2026 },
+  { id: 127230, title: { english: 'Chainsaw Man Movie', romaji: 'Chainsaw Man Movie' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=800&auto=format&fit=crop&q=80' }, averageScore: 89, episodes: 1, status: 'RELEASING', genres: ['Action', 'Horror'], format: 'Movie', season: 'FALL', seasonYear: 2026 },
+  { id: 178788, title: { english: 'Demon Slayer: Infinity Castle', romaji: 'Kimetsu no Yaiba' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&auto=format&fit=crop&q=80' }, averageScore: 90, episodes: 1, status: 'RELEASING', genres: ['Action', 'Fantasy'], format: 'Movie', season: 'SUMMER', seasonYear: 2026 },
 ];
 
 const FALLBACK_TOP: AniMedia[] = [
-  { id: 201, title: { english: 'Fullmetal Alchemist: Brotherhood', romaji: 'FMA: Brotherhood' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=400&auto=format&fit=crop&q=80' }, averageScore: 95, episodes: 64, status: 'FINISHED', genres: ['Action', 'Fantasy'], format: 'TV' },
-  { id: 202, title: { english: 'Steins;Gate', romaji: 'Steins;Gate' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80' }, averageScore: 94, episodes: 24, status: 'FINISHED', genres: ['Sci-Fi', 'Thriller'], format: 'TV' },
-  { id: 203, title: { english: 'Hunter x Hunter (2011)', romaji: 'HxH 2011' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400&auto=format&fit=crop&q=80' }, averageScore: 93, episodes: 148, status: 'FINISHED', genres: ['Action', 'Adventure'], format: 'TV' },
-  { id: 204, title: { english: 'Vinland Saga', romaji: 'Vinland Saga' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&auto=format&fit=crop&q=80' }, averageScore: 90, episodes: 24, status: 'FINISHED', genres: ['Action', 'Historical'], format: 'TV' },
-  { id: 205, title: { english: 'Neon Genesis Evangelion', romaji: 'Evangelion' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&auto=format&fit=crop&q=80' }, averageScore: 89, episodes: 26, status: 'FINISHED', genres: ['Sci-Fi', 'Drama', 'Mecha'], format: 'TV' },
+  { id: 5114, title: { english: 'Fullmetal Alchemist: Brotherhood', romaji: 'FMA: Brotherhood' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=400&auto=format&fit=crop&q=80' }, averageScore: 95, episodes: 64, status: 'FINISHED', genres: ['Action', 'Fantasy'], format: 'TV' },
+  { id: 9253, title: { english: 'Steins;Gate', romaji: 'Steins;Gate' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80' }, averageScore: 94, episodes: 24, status: 'FINISHED', genres: ['Sci-Fi', 'Thriller'], format: 'TV' },
+  { id: 11061, title: { english: 'Hunter x Hunter (2011)', romaji: 'HxH 2011' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400&auto=format&fit=crop&q=80' }, averageScore: 93, episodes: 148, status: 'FINISHED', genres: ['Action', 'Adventure'], format: 'TV' },
+  { id: 101348, title: { english: 'Vinland Saga', romaji: 'Vinland Saga' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&auto=format&fit=crop&q=80' }, averageScore: 90, episodes: 24, status: 'FINISHED', genres: ['Action', 'Historical'], format: 'TV' },
+  { id: 30, title: { english: 'Neon Genesis Evangelion', romaji: 'Evangelion' }, coverImage: { extraLarge: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&auto=format&fit=crop&q=80' }, averageScore: 89, episodes: 26, status: 'FINISHED', genres: ['Sci-Fi', 'Drama', 'Mecha'], format: 'TV' },
 ];
 
 export function NewReleasesSection() {
@@ -328,9 +337,10 @@ export function NewReleasesSection() {
               const title = anime.title.english || anime.title.romaji;
               const score = anime.averageScore ? (anime.averageScore / 10).toFixed(1) : 'N/A';
               return (
-                <div
+                <Link
                   key={anime.id}
-                  className="group flex items-center gap-3 sm:gap-5 px-4 sm:px-5 py-4 rounded-2xl border border-white/[0.04] bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/[0.09] transition-all duration-300 cursor-pointer"
+                  href={`/anime/${anime.id}`}
+                  className="group flex items-center gap-3 sm:gap-5 px-4 sm:px-5 py-4 rounded-2xl border border-white/[0.04] bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/[0.09] transition-all duration-300"
                 >
                   {/* Rank */}
                   <span
@@ -362,7 +372,7 @@ export function NewReleasesSection() {
                     <Star className="w-3 h-3 text-[#F4A942] fill-[#F4A942]" />
                     <span className="text-[12px] font-mono font-bold text-white">{score}</span>
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>

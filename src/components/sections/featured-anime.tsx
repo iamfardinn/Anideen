@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { Star, Play, ChevronRight, Tv, Calendar, Layers, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { Star, ChevronRight, Tv, Calendar, Layers, Sparkles, ArrowUpRight } from 'lucide-react';
 import { CoverflowCarousel, type CoverflowSlide } from '@/components/ui/coverflow-carousel';
 
 // ─── Anime Data Types ────────────────────────────────────────────────────────
@@ -26,7 +27,7 @@ export interface AnimeItem {
 
 const FALLBACK_ANIME: AnimeItem[] = [
   {
-    id: 1,
+    id: 176496, // AniList ID
     title: 'Solo Leveling: Season 2',
     titleJapanese: '俺だけレベルアップな件',
     image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800&auto=format&fit=crop&q=80',
@@ -40,7 +41,7 @@ const FALLBACK_ANIME: AnimeItem[] = [
     format: 'TV',
   },
   {
-    id: 2,
+    id: 127230, // AniList ID
     title: 'Chainsaw Man: Reze Arc',
     titleJapanese: 'チェンソーマン レゼ篇',
     image: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=800&auto=format&fit=crop&q=80',
@@ -54,7 +55,7 @@ const FALLBACK_ANIME: AnimeItem[] = [
     format: 'Movie',
   },
   {
-    id: 3,
+    id: 113415, // AniList ID
     title: 'Jujutsu Kaisen: Culling Game',
     titleJapanese: '呪術廻戦 死滅回游',
     image: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80',
@@ -68,7 +69,7 @@ const FALLBACK_ANIME: AnimeItem[] = [
     format: 'TV',
   },
   {
-    id: 4,
+    id: 154587, // AniList ID
     title: 'Frieren: Beyond Journey\'s End S2',
     titleJapanese: '葬送のフリーレン',
     image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80',
@@ -82,7 +83,7 @@ const FALLBACK_ANIME: AnimeItem[] = [
     format: 'TV',
   },
   {
-    id: 5,
+    id: 120377, // AniList ID
     title: 'Cyberpunk: Edgerunners 2',
     titleJapanese: 'サイバーパンク エッジランナーズ',
     image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
@@ -96,7 +97,7 @@ const FALLBACK_ANIME: AnimeItem[] = [
     format: 'ONA',
   },
   {
-    id: 6,
+    id: 178788, // AniList ID
     title: 'Demon Slayer: Infinity Castle',
     titleJapanese: '鬼滅の刃 無限城編',
     image: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&auto=format&fit=crop&q=80',
@@ -110,7 +111,7 @@ const FALLBACK_ANIME: AnimeItem[] = [
     format: 'Movie',
   },
   {
-    id: 7,
+    id: 137822, // AniList ID
     title: 'Blue Lock: U-20 World Cup',
     titleJapanese: 'ブルーロック',
     image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&auto=format&fit=crop&q=80',
@@ -433,14 +434,15 @@ export function FeaturedAnimeSection() {
                     )}
                   </div>
 
-                  {/* CTA */}
-                  <button
-                    className="group flex items-center gap-2 px-6 py-3 rounded-full bg-[#E63946] hover:bg-[#c8303c] text-white text-[11px] font-mono tracking-[0.2em] uppercase transition-all duration-300 shrink-0 shadow-lg shadow-[#E63946]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E63946]/60 cursor-pointer"
-                    aria-label={`Watch ${activeAnime.title}`}
+                  {/* CTA → per-series detail page */}
+                  <Link
+                    href={`/anime/${activeAnime.id}`}
+                    className="group flex items-center gap-2 px-6 py-3 rounded-full bg-[#E63946] hover:bg-[#c8303c] text-white text-[11px] font-mono tracking-[0.2em] uppercase transition-all duration-300 shrink-0 shadow-lg shadow-[#E63946]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E63946]/60"
+                    aria-label={`Open ${activeAnime.title}`}
                   >
-                    <Play className="w-3.5 h-3.5 fill-white" />
-                    Watch Now
-                  </button>
+                    View series
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </Link>
                 </div>
               </div>
             )}

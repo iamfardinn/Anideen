@@ -4,11 +4,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Search, Bell, Menu, X, Play } from 'lucide-react';
 
-// Only link to sections that exist on the page — no dead anchors.
+// Home-page sections. "/#…" works from every route; on the home page the
+// hero's Lenis handler intercepts these and glides instead of jumping.
 const NAV_LINKS = [
-  { label: 'Trending',     href: '#trending' },
-  { label: 'New Releases', href: '#new'      },
-  { label: 'Genres',       href: '#genres'   },
+  { label: 'Trending',     href: '/#trending' },
+  { label: 'New Releases', href: '/#new'      },
+  { label: 'Genres',       href: '/#genres'   },
 ];
 
 export function Navbar() {

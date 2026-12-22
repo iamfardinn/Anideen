@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Syne, Plus_Jakarta_Sans, Noto_Sans_JP, Geist_Mono } from 'next/font/google';
+import { Syne, Plus_Jakarta_Sans, Noto_Sans_JP, Geist_Mono, Anton } from 'next/font/google';
 import './globals.css';
 import { Navbar } from '@/components/ui/navbar';
 
@@ -22,6 +22,14 @@ const notoJP = Noto_Sans_JP({
   variable: '--font-noto-jp',
   subsets: ['latin'],
   weight: ['400', '700'],
+  display: 'swap',
+});
+
+// Condensed poster face for the per-series detail pages
+const anton = Anton({
+  variable: '--font-anton',
+  subsets: ['latin'],
+  weight: '400',
   display: 'swap',
 });
 
@@ -47,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${jakarta.variable} ${notoJP.variable} ${geistMono.variable} antialiased`}
+      className={`${syne.variable} ${jakarta.variable} ${notoJP.variable} ${geistMono.variable} ${anton.variable} antialiased`}
     >
       <body className="min-h-dvh flex flex-col">
           <Navbar />

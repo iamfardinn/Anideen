@@ -76,9 +76,9 @@ export function ParallaxComponent() {
     // Route in-page anchor links (#trending, #genres …) through Lenis so they
     // glide instead of fighting the smooth-scroll loop.
     const onAnchorClick = (e: MouseEvent) => {
-      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]');
       if (!link) return;
-      const hash = link.getAttribute('href') ?? '';
+      const hash = (link.getAttribute('href') ?? '').replace(/^\//, '');
       if (hash === '#') { e.preventDefault(); return; }
       const target = document.querySelector<HTMLElement>(hash);
       if (!target) return;
