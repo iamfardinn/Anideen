@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 const GENRES = [
@@ -107,7 +108,7 @@ function GenreCard({ genre, wide = false }: { genre: typeof GENRES[0]; wide?: bo
   return (
     <a
       ref={cardRef}
-      href={`#genre-${genre.id}`}
+      href={`/search/anime?genre=${encodeURIComponent(genre.label)}`}
       // Square cards set the row height; wide cards stretch to match it,
       // so every card in a row lines up top and bottom.
       className={`group relative overflow-hidden rounded-2xl cursor-pointer block h-full ${
@@ -222,13 +223,13 @@ export function GenresSection() {
               8 genres  •  12,840 titles
             </p>
           </div>
-          <a
-            href="#"
+          <Link
+            href="/search/anime"
             className="group flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/65 hover:text-white transition-colors duration-300 shrink-0"
           >
             All Genres
             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-          </a>
+          </Link>
         </div>
 
         {/* Bento grid — 2 cols up to tablet, 4 on desktop (square cards stay readable) */}
@@ -249,7 +250,7 @@ export function GenresSection() {
           {GENRES.slice(6).map((genre, i) => (
             <a
               key={genre.id}
-              href={`#genre-${genre.id}`}
+              href={`/search/anime?genre=${encodeURIComponent(genre.label)}`}
               className="group relative overflow-hidden rounded-2xl flex items-center gap-3 px-4 py-3.5 border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/[0.12] transition-all duration-300"
             >
               <div

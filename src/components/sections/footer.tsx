@@ -3,8 +3,20 @@
 import React, { useSyncExternalStore } from 'react';
 import { Play, Heart, MessageCircle, Code, Video } from 'lucide-react';
 
+// Where each footer link goes (unlisted ones have no page yet)
+const FOOTER_HREFS: Record<string, string> = {
+  'Browse All': '/search/anime',
+  Trending: '/top/trending',
+  'New Releases': '/seasonal',
+  'Top Rated': '/top/rated',
+  Seasonal: '/seasonal',
+  'Browse Manga': '/search/manga',
+  Schedule: '/schedule',
+  'My List': '/my-list',
+};
+
 const FOOTER_LINKS = {
-  Platform:  ['Browse All', 'Trending', 'New Releases', 'Top Rated', 'Seasonal', 'Random Anime'],
+  Platform:  ['Browse All', 'Browse Manga', 'Trending', 'Top Rated', 'Seasonal', 'Schedule', 'My List'],
   Genres:    ['Action', 'Fantasy', 'Romance', 'Sci-Fi', 'Horror', 'Sports', 'Mystery', 'Slice of Life'],
   Company:   ['About AniDeen', 'Blog', 'Press Kit', 'Careers', 'Privacy Policy', 'Terms of Service'],
   Support:   ['Help Center', 'Contact Us', 'Discord', 'Report a Bug', 'Community', 'Status'],
@@ -101,7 +113,10 @@ export function Footer() {
                 {links.map((link) => (
                   <li key={link}>
                     <a
-                      href="#"
+                      href={
+                        FOOTER_HREFS[link] ??
+                        (category === 'Genres' ? `/search/anime?genre=${encodeURIComponent(link)}` : '#')
+                      }
                       className="text-[13px] text-white/55 hover:text-white transition-colors duration-200"
                     >
                       {link}

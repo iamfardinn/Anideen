@@ -286,10 +286,10 @@ export function NewReleasesSection() {
               Currently airing  •  Seasonal picks
             </p>
           </div>
-          <a href="#" className="group flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/65 hover:text-white transition-colors duration-300 shrink-0">
+          <Link href="/schedule" className="group flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/65 hover:text-white transition-colors duration-300 shrink-0">
             Full Schedule
             <ChevronRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-          </a>
+          </Link>
         </div>
 
         {/* ── Main layout: featured + sidebar ── */}
@@ -327,9 +327,9 @@ export function NewReleasesSection() {
                 All-Time Greatest
               </h3>
             </div>
-            <a href="#" className="text-[11px] font-mono tracking-widest uppercase text-white/65 hover:text-white transition-colors">
+            <Link href="/top/rated" className="text-[11px] font-mono tracking-widest uppercase text-white/65 hover:text-white transition-colors">
               Full Rankings →
-            </a>
+            </Link>
           </div>
 
           <div className="flex flex-col gap-2">

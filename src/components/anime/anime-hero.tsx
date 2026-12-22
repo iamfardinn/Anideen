@@ -3,6 +3,7 @@ import { ArrowUpRight, Play, ChevronLeft } from 'lucide-react';
 import type { AnimeDetail } from '@/lib/anilist';
 import type { SeriesArt } from '@/data/anime-art';
 import { MangaTexture } from './manga-texture';
+import { ListEditor } from '@/components/kit/list-editor';
 
 /** Headline size steps down for long titles so it never takes over the panel */
 function titleSize(title: string) {
@@ -28,15 +29,27 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function AnimeHero({ anime, art }: { anime: AnimeDetail; art?: SeriesArt }) {
+export function AnimeHero({
+  anime,
+  art,
+  watchUrl,
+}: {
+  anime: AnimeDetail;
+  art?: SeriesArt;
+  /** First official streaming/reading link, if AniList knows one */
+  watchUrl?: string | null;
+}) {
+  const isManga = anime.type === 'MANGA';
   const words = anime.title.split(' ');
   const lastWord = words.pop();
   const watermark = (anime.romaji.split(/[:\s]/)[0] || anime.title).replace(/[^\p{L}\p{N}!]/gu, '');
   const heroImg = art?.hero;
 
   const stats = [
-    anime.episodes && { label: 'Episodes', value: String(anime.episodes) },
-    anime.duration && { label: 'Min per ep', value: String(anime.duration) },
+    !isManga && anime.episodes && { label: 'Episodes', value: String(anime.episodes) },
+    !isManga && anime.duration && { label: 'Min per ep', value: String(anime.duration) },
+    isManga && anime.chapters && { label: 'Chapters', value: String(anime.chapters) },
+    isManga && anime.volumes && { label: 'Volumes', value: String(anime.volumes) },
     anime.rankPopular && { label: 'Most popular', value: `#${anime.rankPopular}` },
     anime.rankRated && { label: 'Top rated', value: `#${anime.rankRated}` },
   ].filter(Boolean) as { label: string; value: string }[];
@@ -69,7 +82,7 @@ export function AnimeHero({ anime, art }: { anime: AnimeDetail; art?: SeriesArt 
           {/* ── Left: copy ── */}
           <div className="flex flex-col justify-center gap-5 max-w-2xl">
             <Link
-              href="/#trending"
+              href={isManga ? '/search/manga' : '/search/anime'}
               className="group inline-flex w-fit items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.2em] text-[#14151a]/60 hover:text-[#14151a]"
             >
               <ChevronLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
@@ -123,10 +136,27 @@ export function AnimeHero({ anime, art }: { anime: AnimeDetail; art?: SeriesArt 
             )}
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button className="flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--on-accent)] shadow-lg shadow-black/15 transition hover:brightness-110 cursor-pointer">
+              <a
+                href={watchUrl ?? '#where-to-watch'}
+                {...(watchUrl ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--on-accent)] shadow-lg shadow-black/15 transition hover:brightness-110"
+              >
                 <Play className="h-3.5 w-3.5 fill-current" />
-                Watch now
-              </button>
+                {isManga ? 'Read now' : 'Watch now'}
+              </a>
+              <ListEditor
+                media={{
+                  id: anime.id,
+                  type: anime.type,
+                  title: anime.title,
+                  cover: anime.cover,
+                  color: anime.color,
+                  format: anime.format,
+                  total: isManga ? anime.chapters : anime.episodes,
+                  genres: anime.genres,
+                  duration: anime.duration,
+                }}
+              />
               {anime.trailerUrl && (
                 <a
                   href={anime.trailerUrl}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Heart, Mic2 } from 'lucide-react';
 import type { Character } from '@/lib/anilist';
 import { MangaTexture } from './manga-texture';
@@ -198,6 +199,14 @@ export function CastExplorer({ characters, seriesTitle, seriesImage, backdrop, o
                   </p>
                 </div>
               )}
+
+              <Link
+                href={`/character/${active.id}`}
+                className="group flex w-fit items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] underline decoration-[var(--accent)] decoration-2 underline-offset-4 hover:text-[var(--accent-ink)]"
+              >
+                Full profile
+                <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
 
               {active.voiceActor && (
                 <div className="mt-auto flex items-center gap-3 pt-4">

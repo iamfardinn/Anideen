@@ -2,14 +2,17 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Search, Bell, Menu, X, Play } from 'lucide-react';
 
-// Home-page sections. "/#…" works from every route; on the home page the
-// hero's Lenis handler intercepts these and glides instead of jumping.
+// Catalogue pages (AniList-style). Home-page sections stay reachable from the home page itself.
 const NAV_LINKS = [
-  { label: 'Trending',     href: '/#trending' },
-  { label: 'New Releases', href: '/#new'      },
-  { label: 'Genres',       href: '/#genres'   },
+  { label: 'Browse',   href: '/search/anime' },
+  { label: 'Manga',    href: '/search/manga' },
+  { label: 'Seasonal', href: '/seasonal'     },
+  { label: 'Top 100',  href: '/top/rated'    },
+  { label: 'Schedule', href: '/schedule'     },
+  { label: 'My List',  href: '/my-list'      },
 ];
 
 export function Navbar() {
@@ -17,6 +20,15 @@ export function Navbar() {
   const [menuOpen,    setMenuOpen]    = useState(false);
   const [searchOpen,  setSearchOpen]  = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const [query, setQuery] = useState('');
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    router.push(q ? `/search/anime?q=${encodeURIComponent(q)}` : '/search/anime');
+    setSearchOpen(false);
+    setQuery('');
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -67,7 +79,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop nav links */}
-          <nav className="hidden md:flex items-center gap-1 ml-4" aria-label="Main navigation">
+          <nav className="hidden xl:flex items-center gap-0.5 ml-2" aria-label="Main navigation">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.label}
@@ -84,13 +96,16 @@ export function Navbar() {
 
           {/* Search bar (expandable) */}
           <div className="flex items-center">
-            <div
+            <form
+              onSubmit={submitSearch}
+              role="search"
               className="flex items-center overflow-hidden rounded-full border border-white/[0.08] bg-white/[0.04] transition-[width] duration-300"
               style={{ width: searchOpen ? 'min(220px, 48vw)' : '36px' }}
             >
               <button
                 // preventDefault keeps the input's blur from firing first and re-opening it
                 onMouseDown={(e) => e.preventDefault()}
+                type="button"
                 onClick={() => setSearchOpen((v) => !v)}
                 aria-expanded={searchOpen}
                 className="shrink-0 w-9 h-9 flex items-center justify-center text-white/50 hover:text-white transition-colors"
@@ -105,9 +120,11 @@ export function Navbar() {
                 placeholder="Search anime..."
                 className="bg-transparent text-[12px] font-mono text-white/80 placeholder-white/25 outline-none pr-3 w-full"
                 style={{ display: searchOpen ? 'block' : 'none' }}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
                 onBlur={() => setSearchOpen(false)}
               />
-            </div>
+            </form>
           </div>
 
           {/* Notification bell */}
@@ -130,7 +147,7 @@ export function Navbar() {
 
           {/* Mobile hamburger */}
           <button
-            className="md:hidden w-9 h-9 flex items-center justify-center text-white/70 hover:text-white transition-colors"
+            className="xl:hidden w-9 h-9 flex items-center justify-center text-white/70 hover:text-white transition-colors"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
@@ -145,9 +162,9 @@ export function Navbar() {
       <div
         id="mobile-menu"
         inert={!menuOpen}
-        className="fixed top-16 left-0 right-0 z-[99] md:hidden transition-all duration-300 overflow-hidden"
+        className="fixed top-16 left-0 right-0 z-[99] xl:hidden transition-all duration-300 overflow-hidden"
         style={{
-          maxHeight: menuOpen ? '320px' : '0',
+          maxHeight: menuOpen ? '480px' : '0',
           background: 'rgba(7,8,11,0.97)',
           backdropFilter: 'blur(20px)',
           borderBottom: menuOpen ? '1px solid rgba(255,255,255,0.06)' : '1px solid transparent',

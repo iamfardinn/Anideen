@@ -299,13 +299,13 @@ export function FeaturedAnimeSection() {
           </div>
 
           {/* View all link */}
-          <a
-            href="#"
+          <Link
+            href="/search/anime"
             className="group flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/65 hover:text-white transition-colors duration-300 shrink-0"
           >
             Explore Catalog
             <ChevronRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-          </a>
+          </Link>
         </div>
 
         {/* ── Genre Filter Pills ── */}

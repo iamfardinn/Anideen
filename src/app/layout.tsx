@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Syne, Plus_Jakarta_Sans, Noto_Sans_JP, Geist_Mono, Anton } from 'next/font/google';
 import './globals.css';
 import { Navbar } from '@/components/ui/navbar';
+import { ListHydrator } from '@/lib/list-store';
 
 const syne = Syne({
   variable: '--font-syne',
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${syne.variable} ${jakarta.variable} ${notoJP.variable} ${geistMono.variable} ${anton.variable} antialiased`}
     >
       <body className="min-h-dvh flex flex-col">
+          <ListHydrator />
           <Navbar />
           {children}
         </body>
