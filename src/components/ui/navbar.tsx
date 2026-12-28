@@ -81,13 +81,13 @@ export function Navbar() {
           {/* Desktop nav links */}
           <nav className="hidden xl:flex items-center gap-0.5 ml-2" aria-label="Main navigation">
             {NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.label}
                 href={link.href}
                 className="px-3 py-1.5 whitespace-nowrap text-[11px] font-mono tracking-[0.15em] uppercase text-white/65 hover:text-white rounded-md hover:bg-white/[0.05] transition-all duration-200"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -172,14 +172,14 @@ export function Navbar() {
       >
         <nav className="flex flex-col px-6 py-4 gap-1">
           {NAV_LINKS.map((link) => (
-            <a
+            <Link
               key={link.label}
               href={link.href}
               onClick={() => setMenuOpen(false)}
               className="py-3 text-[12px] font-mono tracking-[0.2em] uppercase text-white/70 hover:text-white border-b border-white/[0.05] transition-colors duration-200"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
           <a
             href="#"

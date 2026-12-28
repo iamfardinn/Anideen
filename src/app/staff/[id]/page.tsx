@@ -7,11 +7,25 @@ import { parseId, DetailSkeleton } from '@/components/media/media-page';
 import { MediaCard, PageShell, Panel, SectionTitle } from '@/components/kit/kit';
 import { ProfileHero } from '@/components/people/profile-layout';
 import { Footer } from '@/components/sections/footer';
+import { JsonLd, breadcrumbs } from '@/components/seo/json-ld';
+import { SITE_URL, snippet } from '@/lib/site';
 
 export async function generateMetadata({ params }: PageProps<'/staff/[id]'>): Promise<Metadata> {
   const id = parseId((await params).id);
   const s = id ? await getStaff(id) : null;
-  return { title: s ? `${s.name} — AniDeen` : 'Staff not found — AniDeen' };
+  if (!s) return { title: 'Staff not found', robots: { index: false } };
+  const role = s.occupations[0] ?? 'Staff';
+  const known = s.characters.slice(0, 3).map((c) => c.name).join(', ');
+  const description = snippet(
+    `${s.name}${s.native ? ` (${s.native})` : ''} – ${role}.${known ? ` Known for ${known}.` : ''} ${s.bio}`,
+  );
+  return {
+    title: `${s.name} – ${role} Profile, Roles & Characters`,
+    description,
+    alternates: { canonical: `/staff/${s.id}` },
+    openGraph: { type: 'profile', url: `/staff/${s.id}`, title: `${s.name} | AniDeen`, description, images: [{ url: s.image, alt: s.name }] },
+    twitter: { card: 'summary', title: `${s.name} | AniDeen`, description, images: [s.image] },
+  };
 }
 
 export default function StaffPage({ params }: PageProps<'/staff/[id]'>) {
@@ -33,6 +47,26 @@ async function StaffView({ rawId }: { rawId: string }) {
 
   return (
     <PageShell color={lead?.color ?? null}>
+      <JsonLd
+        data={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Person',
+            '@id': `${SITE_URL}/staff/${s.id}`,
+            name: s.name,
+            alternateName: s.native ?? undefined,
+            image: s.image,
+            jobTitle: s.occupations[0],
+            gender: s.gender ?? undefined,
+            homeLocation: s.homeTown ?? undefined,
+            description: s.bio.slice(0, 500) || undefined,
+          },
+          breadcrumbs([
+            { name: 'AniDeen', path: '/' },
+            { name: s.name, path: `/staff/${s.id}` },
+          ]),
+        ]}
+      />
       <ProfileHero
         firstName={s.name.split(' ').slice(-1)[0]}
         fullName={s.name}

@@ -8,6 +8,8 @@ import { SERIES_ART } from '@/data/anime-art';
 import { AnimeHero } from '@/components/anime/anime-hero';
 import { CastExplorer } from '@/components/anime/cast-explorer';
 import { MediaExtrasView } from './media-extras';
+import { snippet } from '@/lib/site';
+import { JsonLd, mediaSchema } from '@/components/seo/json-ld';
 
 // Shared by /anime/[id] and /manga/[id].
 
@@ -19,11 +21,40 @@ export function parseId(raw: string) {
 export async function mediaMetadata(rawId: string, type: MediaType): Promise<Metadata> {
   const id = parseId(rawId);
   const media = id ? await getMediaDetail(id, type) : null;
-  if (!media) return { title: `${type === 'MANGA' ? 'Manga' : 'Anime'} not found — AniDeen` };
+  if (!media) return { title: `${type === 'MANGA' ? 'Manga' : 'Anime'} not found`, robots: { index: false } };
+
+  const isManga = type === 'MANGA';
+  const path = `/${isManga ? 'manga' : 'anime'}/${media.id}`;
+  const year = media.year ? ` (${media.year})` : '';
+  const title = isManga
+    ? `${media.title}${year} Manga – Chapters, Characters & Reviews`
+    : `${media.title}${year} – Episodes, Characters & Where to Watch`;
+  const facts = [
+    media.format,
+    isManga ? media.chapters && `${media.chapters} chapters` : media.episodes && `${media.episodes} episodes`,
+    media.score && `rated ${media.score.toFixed(1)}/10`,
+    media.studio,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const description = snippet(
+    `${media.title}${media.native ? ` (${media.native})` : ''}: ${facts}. ${media.description}`,
+  );
+  const image = media.banner ?? media.cover;
+
   return {
-    title: `${media.title} — AniDeen`,
-    description: media.description.slice(0, 160),
-    openGraph: { title: media.title, images: [media.banner ?? media.cover] },
+    title,
+    description,
+    keywords: [media.title, media.romaji, media.native ?? '', ...media.genres, isManga ? 'manga' : 'anime'].filter(Boolean),
+    alternates: { canonical: path },
+    openGraph: {
+      type: isManga ? 'book' : 'video.tv_show',
+      url: path,
+      title: `${media.title} | AniDeen`,
+      description,
+      images: [{ url: image, alt: media.title }],
+    },
+    twitter: { card: 'summary_large_image', title: `${media.title} | AniDeen`, description, images: [image] },
   };
 }
 
@@ -74,8 +105,12 @@ async function HeroWithWatchLink({ media, art }: { media: Media; art: (typeof SE
 
 async function Extras({ media }: { media: Media }) {
   const extras = await getMediaExtras(media.id);
-  if (!extras) return null;
-  return <MediaExtrasView anime={media} extras={extras} />;
+  return (
+    <>
+      <JsonLd data={mediaSchema(media, extras)} />
+      {extras && <MediaExtrasView anime={media} extras={extras} />}
+    </>
+  );
 }
 
 function ExtrasSkeleton() {

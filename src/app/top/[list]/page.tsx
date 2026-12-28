@@ -7,12 +7,36 @@ import { getTopList, TOP_LISTS, type TopListKey } from '@/lib/anilist';
 import type { MediaCardData } from '@/lib/anilist-client';
 import { ANTON, MediaCard, PageHero, PageShell, Panel, mediaHref } from '@/components/kit/kit';
 import { Footer } from '@/components/sections/footer';
+import { JsonLd, itemListSchema } from '@/components/seo/json-ld';
 
 const LISTS = {
   ...TOP_LISTS,
   manga: { label: 'Top 100 manga', sort: 'SCORE_DESC', status: undefined },
 } as const;
 type ListKey = keyof typeof LISTS;
+
+const SEO: Record<ListKey, { title: string; description: string }> = {
+  rated: {
+    title: 'Top 100 Anime of All Time – Highest Rated Anime',
+    description: 'The 100 highest rated anime of all time, ranked by fans. Scores, episodes, seasons and genres for the best anime ever made.',
+  },
+  trending: {
+    title: 'Trending Anime Right Now – Most Watched This Week',
+    description: 'The anime everyone is watching right now, ranked by current activity. Updated hourly.',
+  },
+  popular: {
+    title: 'Most Popular Anime of All Time',
+    description: 'The 100 most popular anime of all time by number of fans tracking them — from classics to the latest hits.',
+  },
+  upcoming: {
+    title: 'Most Anticipated Upcoming Anime',
+    description: 'The most anticipated upcoming anime that have not aired yet, ranked by how many fans are waiting for them.',
+  },
+  manga: {
+    title: 'Top 100 Manga of All Time – Highest Rated Manga',
+    description: 'The 100 highest rated manga, manhwa and light novels of all time, ranked by readers.',
+  },
+};
 
 const TABS: { key: ListKey; label: string }[] = [
   { key: 'rated', label: 'Top 100' },
@@ -29,7 +53,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/top/[list]'>): Promise<Metadata> {
   const { list } = await params;
   const l = LISTS[list as ListKey];
-  return { title: l ? `${l.label} — AniDeen` : 'Rankings — AniDeen' };
+  if (!l) return { title: 'Rankings', robots: { index: false } };
+  const seo = SEO[list as ListKey];
+  return {
+    title: seo.title,
+    description: seo.description,
+    alternates: { canonical: `/top/${list}` },
+    openGraph: { url: `/top/${list}`, title: `${seo.title} | AniDeen`, description: seo.description },
+  };
 }
 
 export default function TopPage({ params }: PageProps<'/top/[list]'>) {
@@ -60,6 +91,7 @@ async function TopView({ list }: { list: string }) {
 
   return (
       <PageShell>
+        {items && <JsonLd data={itemListSchema(SEO[key].title, items)} />}
         <PageHero
           eyebrow="アニディン • Rankings"
           title={title}

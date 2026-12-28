@@ -3,7 +3,12 @@ import { MyListClient } from '@/components/list/my-list-client';
 import { PageHero, PageShell } from '@/components/kit/kit';
 import { Footer } from '@/components/sections/footer';
 
-export const metadata: Metadata = { title: 'My List — AniDeen' };
+export const metadata: Metadata = {
+  title: 'My Anime & Manga List',
+  description: 'Track the anime and manga you are watching and reading, score them and see your stats.',
+  // Personal page stored in the browser — nothing for search engines to index
+  robots: { index: false, follow: true },
+};
 
 export default function MyListPage() {
   return (

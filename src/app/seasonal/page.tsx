@@ -4,7 +4,12 @@ import { SeasonalClient } from '@/components/browse/seasonal-client';
 import { CardSkeletonGrid, PageHero, PageShell, Panel } from '@/components/kit/kit';
 import { Footer } from '@/components/sections/footer';
 
-export const metadata: Metadata = { title: 'Seasonal Chart — AniDeen' };
+export const metadata: Metadata = {
+  title: 'Seasonal Anime Chart – Every Anime Airing This Season',
+  description:
+    'The full seasonal anime chart: every TV series, movie, OVA and ONA airing this season, sorted by popularity. Browse winter, spring, summer and fall seasons past and upcoming.',
+  alternates: { canonical: '/seasonal' },
+};
 
 export default function SeasonalPage({ searchParams }: PageProps<'/seasonal'>) {
   return (

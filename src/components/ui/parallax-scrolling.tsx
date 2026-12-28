@@ -7,6 +7,7 @@ import Lenis from '@studio-freight/lenis';
 
 interface Slide {
   id: string;
+  /** Base path of the responsive WebP set: `${image}-1280.webp` / `${image}-2400.webp` */
   image: string;
   accentColor: string;
   eyebrow: string;
@@ -17,7 +18,7 @@ interface Slide {
 const SLIDES: Slide[] = [
   {
     id: 'slide-1',
-    image: '/vagabond.png',
+    image: '/hero/vagabond',
     accentColor: '#E63946',
     eyebrow: 'アニディン  •  Stream Anything',
     headline: 'Every legend has a first frame.',
@@ -25,7 +26,7 @@ const SLIDES: Slide[] = [
   },
   {
     id: 'slide-2',
-    image: '/one-piece.png',
+    image: '/hero/one-piece',
     accentColor: '#00D4FF',
     eyebrow: 'アニディン  •  New Every Week',
     headline: 'Stories that stay with you forever.',
@@ -33,7 +34,7 @@ const SLIDES: Slide[] = [
   },
   {
     id: 'slide-3',
-    image: '/aot.png',
+    image: '/hero/aot',
     accentColor: '#FF6B9D',
     eyebrow: 'アニディン  •  Your World',
     headline: 'Feel every moment like it\'s the last.',
@@ -184,7 +185,10 @@ export function ParallaxComponent() {
               <img
                 key={slide.id}
                 ref={(el) => { if (el) imagesRef.current[i] = el; }}
-                src={slide.image}
+                src={`${slide.image}-2400.webp`}
+                srcSet={`${slide.image}-1280.webp 1280w, ${slide.image}-2400.webp 2400w`}
+                sizes="100vw"
+                decoding="async"
                 alt=""
                 aria-hidden="true"
                 loading={i === 0 ? 'eager' : 'lazy'}

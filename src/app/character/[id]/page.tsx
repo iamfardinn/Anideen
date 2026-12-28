@@ -7,11 +7,24 @@ import { parseId, DetailSkeleton } from '@/components/media/media-page';
 import { ANTON, MediaCard, PageShell, Panel, SectionTitle } from '@/components/kit/kit';
 import { ProfileHero } from '@/components/people/profile-layout';
 import { Footer } from '@/components/sections/footer';
+import { JsonLd, breadcrumbs } from '@/components/seo/json-ld';
+import { snippet } from '@/lib/site';
 
 export async function generateMetadata({ params }: PageProps<'/character/[id]'>): Promise<Metadata> {
   const id = parseId((await params).id);
   const c = id ? await getCharacter(id) : null;
-  return { title: c ? `${c.name} — AniDeen` : 'Character not found — AniDeen' };
+  if (!c) return { title: 'Character not found', robots: { index: false } };
+  const series = c.appearances[0]?.media.title;
+  const description = snippet(
+    `${c.name}${c.native ? ` (${c.native})` : ''}${series ? ` from ${series}` : ''}: profile, age, birthday and voice actors. ${c.bio}`,
+  );
+  return {
+    title: `${c.name}${series ? ` (${series})` : ''} – Character Profile`,
+    description,
+    alternates: { canonical: `/character/${c.id}` },
+    openGraph: { type: 'profile', url: `/character/${c.id}`, title: `${c.name} | AniDeen`, description, images: [{ url: c.image, alt: c.name }] },
+    twitter: { card: 'summary', title: `${c.name} | AniDeen`, description, images: [c.image] },
+  };
 }
 
 export default function CharacterPage({ params }: PageProps<'/character/[id]'>) {
@@ -34,6 +47,13 @@ async function CharacterView({ rawId }: { rawId: string }) {
 
   return (
     <PageShell color={lead?.color ?? null}>
+      <JsonLd
+        data={breadcrumbs([
+          { name: 'AniDeen', path: '/' },
+          ...(lead ? [{ name: lead.title, path: `/${lead.type === 'MANGA' ? 'manga' : 'anime'}/${lead.id}` }] : []),
+          { name: c.name, path: `/character/${c.id}` },
+        ])}
+      />
       <ProfileHero
         firstName={c.name.split(' ')[0]}
         fullName={c.name}

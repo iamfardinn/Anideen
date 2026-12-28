@@ -5,11 +5,20 @@ import { getStudio } from '@/lib/anilist';
 import { parseId, DetailSkeleton } from '@/components/media/media-page';
 import { MediaGrid, PageHero, PageShell, Panel, Pill, SectionTitle } from '@/components/kit/kit';
 import { Footer } from '@/components/sections/footer';
+import { JsonLd, breadcrumbs, itemListSchema } from '@/components/seo/json-ld';
 
 export async function generateMetadata({ params }: PageProps<'/studio/[id]'>): Promise<Metadata> {
   const id = parseId((await params).id);
   const s = id ? await getStudio(id) : null;
-  return { title: s ? `${s.name} — AniDeen` : 'Studio not found — AniDeen' };
+  if (!s) return { title: 'Studio not found', robots: { index: false } };
+  const top = s.media.slice(0, 4).map((m) => m.title).join(', ');
+  const description = `All ${s.media.length} anime by ${s.name}${top ? `, including ${top}` : ''}. Scores, release dates and where to watch.`;
+  return {
+    title: `${s.name} – Anime Studio & Full Filmography`,
+    description: description.slice(0, 160),
+    alternates: { canonical: `/studio/${s.id}` },
+    openGraph: { url: `/studio/${s.id}`, title: `${s.name} | AniDeen`, description },
+  };
 }
 
 export default function StudioPage({ params }: PageProps<'/studio/[id]'>) {
@@ -33,6 +42,15 @@ async function StudioView({ rawId }: { rawId: string }) {
 
   return (
     <PageShell color={top?.color ?? null}>
+      <JsonLd
+        data={[
+          itemListSchema(`Anime by ${s.name}`, s.media),
+          breadcrumbs([
+            { name: 'AniDeen', path: '/' },
+            { name: s.name, path: `/studio/${s.id}` },
+          ]),
+        ]}
+      />
       <PageHero
         eyebrow={s.isAnimationStudio ? 'アニディン • Animation studio' : 'アニディン • Producer'}
         title={words.join(' ')}

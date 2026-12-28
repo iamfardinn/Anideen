@@ -13,7 +13,16 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/search/[type]'>): Promise<Metadata> {
   const { type } = await params;
-  return { title: `Browse ${type === 'manga' ? 'Manga' : 'Anime'} — AniDeen` };
+  const noun = type === 'manga' ? 'Manga' : 'Anime';
+  return {
+    title: `Browse & Search ${noun} by Genre, Year${type === 'manga' ? '' : ', Season'} & Format`,
+    description:
+      type === 'manga'
+        ? 'Search every manga, manhwa and light novel. Filter by genre, year, format and status, sorted by popularity, score or trending.'
+        : 'Search every anime. Filter by genre, year, season, format and airing status — sorted by popularity, score or what is trending now.',
+    // Filtered result pages all canonicalise to the main browse page
+    alternates: { canonical: `/search/${type === 'manga' ? 'manga' : 'anime'}` },
+  };
 }
 
 export default function BrowsePage({ params }: PageProps<'/search/[type]'>) {

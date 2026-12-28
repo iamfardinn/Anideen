@@ -6,11 +6,19 @@ import { getReview } from '@/lib/anilist';
 import { parseId, DetailSkeleton } from '@/components/media/media-page';
 import { ANTON, MediaCard, PageShell, Panel } from '@/components/kit/kit';
 import { Footer } from '@/components/sections/footer';
+import { SITE_URL } from '@/lib/site';
+import { JsonLd } from '@/components/seo/json-ld';
 
 export async function generateMetadata({ params }: PageProps<'/review/[id]'>): Promise<Metadata> {
   const id = parseId((await params).id);
   const r = id ? await getReview(id) : null;
-  return { title: r ? `Review of ${r.media.title} by ${r.user.name} — AniDeen` : 'Review not found — AniDeen' };
+  if (!r) return { title: 'Review not found', robots: { index: false } };
+  return {
+    title: `${r.media.title} Review (${r.score}/100) by ${r.user.name}`,
+    description: r.summary.slice(0, 160),
+    alternates: { canonical: `/review/${r.id}` },
+    openGraph: { type: 'article', url: `/review/${r.id}`, title: `${r.media.title} review | AniDeen`, description: r.summary, images: [r.media.banner ?? r.media.cover] },
+  };
 }
 
 export default function ReviewPage({ params }: PageProps<'/review/[id]'>) {
@@ -32,6 +40,23 @@ async function ReviewView({ rawId }: { rawId: string }) {
 
   return (
     <PageShell color={r.media.color}>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Review',
+          name: r.summary,
+          reviewBody: r.body.slice(0, 2000),
+          datePublished: new Date(r.createdAt * 1000).toISOString().slice(0, 10),
+          author: { '@type': 'Person', name: r.user.name },
+          reviewRating: { '@type': 'Rating', ratingValue: r.score, bestRating: 100, worstRating: 1 },
+          itemReviewed: {
+            '@type': r.media.type === 'MANGA' ? 'Book' : 'TVSeries',
+            name: r.media.title,
+            image: r.media.cover,
+            url: `${SITE_URL}/${r.media.type === 'MANGA' ? 'manga' : 'anime'}/${r.media.id}`,
+          },
+        }}
+      />
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-[1fr_280px]">
         <Panel className="p-6 sm:p-12" texture={r.media.banner} textureStrength={0.08} as="article">
           <p className="text-[10px] font-mono font-semibold uppercase tracking-[0.3em] text-[var(--accent-ink)]">
