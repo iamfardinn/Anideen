@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
 import { Syne, Plus_Jakarta_Sans, Noto_Sans_JP, Geist_Mono, Anton } from 'next/font/google';
 import './globals.css';
+import { Analytics } from '@vercel/analytics/next';
 import { Navbar } from '@/components/ui/navbar';
 import { ListHydrator } from '@/lib/list-store';
 
@@ -92,6 +93,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ListHydrator />
           <Navbar />
           {children}
+          {/* Vercel Web Analytics — page views & visitors (no cookies) */}
+          <Analytics />
         </body>
     </html>
   );
